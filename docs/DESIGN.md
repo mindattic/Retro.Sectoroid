@@ -1,6 +1,6 @@
-# Segmentoroid: design notes
+# Sectoroid: design notes
 
-Segmentoroid is an original territory-carving arcade game for Unity 7 (URP, C# 14).
+Sectoroid is an original territory-carving arcade game for Unity 7 (URP, C# 14).
 You move a cursor along claimed edges and cut lines across open space; closing a line
 claims the side without an enemy. Claim 75% of the field to clear the stage.
 
@@ -9,7 +9,7 @@ claims the side without an enemy. Claim 75% of the field to clear the stage.
 - **Fuse**: burns along your line towards you if you stop mid-cut.
 
 What follows is the working conversation the code was drafted in, with every class and
-asset renamed to Segmentoroid's own names.
+asset renamed to Sectoroid's own names.
 
 ---
 
@@ -18,7 +18,7 @@ recreate the Wisp effect in code
 Unity 7 (7000.0 Beta) C# implementation of the Wisp bouncing-line ribbon effect, written for CoreCLR / .NET 10 / C# 14 and the Universal Render Pipeline (URP).
 Because Unity 7 replaces full domain reloads with fast code reloads (so static state persists across Play Mode runs unless reset) and deprecates the Built-in Render Pipeline in favor of URP, this script keeps everything instance-scoped on a MonoBehaviour and procedurally generates a dynamic quad-strip Mesh with per-vertex HSV color cycling—giving you the crisp, multi-colored arcade fan in a single draw call without needing extra LineRenderer objects or custom shaders.
 
-SegmentoroidRibbon.cs (Unity 7 / C# 14)
+SectoroidRibbon.cs (Unity 7 / C# 14)
 
 csharp
 #nullable enable
@@ -27,7 +27,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
-public sealed class SegmentoroidRibbon : MonoBehaviour
+public sealed class SectoroidRibbon : MonoBehaviour
 {
     [Header("Playfield Bounds (Local XY)")]
     [SerializeField] private Vector2 boundsSize = new(16f, 10f);
@@ -106,7 +106,7 @@ public sealed class SegmentoroidRibbon : MonoBehaviour
 
     private void Awake()
     {
-        _mesh = new Mesh { name = "SegmentoroidRibbonMesh" };
+        _mesh = new Mesh { name = "SectoroidRibbonMesh" };
         _mesh.MarkDynamic();
         GetComponent<MeshFilter>().sharedMesh = _mesh;
 
@@ -117,7 +117,7 @@ public sealed class SegmentoroidRibbon : MonoBehaviour
             shader = Shader.Find("Sprites/Default");
         }
 
-        _material = new Material(shader) { name = "SegmentoroidRibbonMat" };
+        _material = new Material(shader) { name = "SectoroidRibbonMat" };
         // Disable backface culling so flipped quad normals never disappear
         _material.SetInt("_Cull", (int)CullMode.Off);
         GetComponent<MeshRenderer>().sharedMaterial = _material;
@@ -242,7 +242,7 @@ Use code with caution.
 Quick Scene Setup in Unity 7
 
 1. Create an empty GameObject (GameObject > Create Empty) and name it Wisp.
-2. Attach SegmentoroidRibbon.cs (MeshFilter and MeshRenderer are added automatically).
+2. Attach SectoroidRibbon.cs (MeshFilter and MeshRenderer are added automatically).
 3. Point your Main Camera at (0, 0, -10) (Orthographic size 6) and press Play—the yellow wireframe gizmo in the Scene view shows the exact bounce bounds.
 
 Why This Fits Unity 7
@@ -254,10 +254,10 @@ Would you like to add 2D territory-carving and flood-fill (via a Texture2D / Ren
 
 2D territory-carving and flood-fill
 
-Here is a complete Unity 7 (7000.0 Beta) / C# 14 / URP implementation of 2D territory carving and flood-fill that integrates directly with SegmentoroidRibbon.
+Here is a complete Unity 7 (7000.0 Beta) / C# 14 / URP implementation of 2D territory carving and flood-fill that integrates directly with SectoroidRibbon.
 Instead of expensive polygon boolean math or PolygonCollider2D triangulation, it uses a coarse integer grid (160 × 100) backed by a Texture2D (FilterMode.Point)—like a classic arcade bitmap, giving you instant flood-fills, pixel-crisp retro territory borders, and fast axis-separated bouncing.
 
-1. SegmentoroidBoard.cs (Territory Grid, Player Carving & Flood Fill)
+1. SectoroidBoard.cs (Territory Grid, Player Carving & Flood Fill)
 
 Attach this to a Board GameObject. It creates its own URP-compatible quad, renders claimed territory vs. active trails, handles player movement, and exposes IsClaimedWorld(Vector2) so the Wisp bounces off carved walls.
 csharp
@@ -267,7 +267,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
-public sealed class SegmentoroidBoard : MonoBehaviour
+public sealed class SectoroidBoard : MonoBehaviour
 {
     [Header("Grid & World Size")]
     [SerializeField] private int cols = 160;
@@ -276,7 +276,7 @@ public sealed class SegmentoroidBoard : MonoBehaviour
 
     [Header("Player Settings")]
     [SerializeField] private float cellsPerSecond = 45f;
-    [SerializeField] private SegmentoroidRibbon? wispRibbon;
+    [SerializeField] private SectoroidRibbon? wispRibbon;
 
     [Header("Colors")]
     [SerializeField] private Color32 emptyColor = new(10, 12, 22, 255);
@@ -318,13 +318,13 @@ public sealed class SegmentoroidBoard : MonoBehaviour
         {
             filterMode = FilterMode.Point,
             wrapMode = TextureWrapMode.Clamp,
-            name = "SegmentoroidBoardTex"
+            name = "SectoroidBoardTex"
         };
 
         Shader? shader = Shader.Find("Universal Render Pipeline/Unlit");
         if (shader == null) shader = Shader.Find("Sprites/Default");
 
-        _material = new Material(shader) { name = "SegmentoroidBoardMat" };
+        _material = new Material(shader) { name = "SectoroidBoardMat" };
         _material.SetTexture("_BaseMap", _texture);
         _material.mainTexture = _texture;
         GetComponent<MeshRenderer>().sharedMaterial = _material;
@@ -630,7 +630,7 @@ _texture.Apply(updateMipmaps: false);
 }
 private void BuildBoardQuad()
 {
-_quadMesh = new Mesh { name = "SegmentoroidBoardQuad" };
+_quadMesh = new Mesh { name = "SectoroidBoardQuad" };
 Vector2 half = worldSize * 0.5f;
 _quadMesh.vertices =
 [
@@ -653,11 +653,11 @@ GetComponent().sharedMesh = _quadMesh;
 
 ---
 
-### 2. Updating `SegmentoroidRibbon.cs` to Bounce Off Carved Walls
-Add a `[SerializeField] private SegmentoroidBoard? board;` reference to `SegmentoroidRibbon` and replace the boundary check inside `Endpoint.Step(...)` with axis-separated grid queries against `board.IsClaimedWorld(...)`:
+### 2. Updating `SectoroidRibbon.cs` to Bounce Off Carved Walls
+Add a `[SerializeField] private SectoroidBoard? board;` reference to `SectoroidRibbon` and replace the boundary check inside `Endpoint.Step(...)` with axis-separated grid queries against `board.IsClaimedWorld(...)`:
 
 ```csharp
-[SerializeField] private SegmentoroidBoard? board;
+[SerializeField] private SectoroidBoard? board;
 In Endpoint.Step(...), check X and Y movement independently:
 csharp
 // Test X step against carved territory
@@ -685,15 +685,15 @@ Use code with caution.
 
 Unity 7 Scene Wiring
 
-1. Create two GameObjects at (0, 0, 0): Board (with SegmentoroidBoard.cs) and Wisp (with SegmentoroidRibbon.cs).
+1. Create two GameObjects at (0, 0, 0): Board (with SectoroidBoard.cs) and Wisp (with SectoroidRibbon.cs).
 2. Set Wisp's Z position to -0.1 so the ribbon renders cleanly in front of the board quad.
-3. Drag Wisp into SegmentoroidBoard's Wisp Ribbon slot, and drag Board into SegmentoroidRibbon's Board slot.
-4. Press Play: move with WASD / Arrow Keys, and hold Space to carve across open space. Note that SegmentoroidBoard uses UnityEngine.InputSystem (Keyboard.current), which is the default active input backend in Unity 7.
+3. Drag Wisp into SectoroidBoard's Wisp Ribbon slot, and drag Board into SectoroidRibbon's Board slot.
+4. Press Play: move with WASD / Arrow Keys, and hold Space to carve across open space. Note that SectoroidBoard uses UnityEngine.InputSystem (Keyboard.current), which is the default active input backend in Unity 7.
 Would you like to add patrolling Crawler enemies that trace along the IsBorderCell perimeter, or multi-Wisp region splitting (detecting when a cut isolates two Wisp into separate rooms)?
 
 patrolling Crawler enemies
 
-To add patrolling Crawler in Unity 7, the cleanest approach is a right-hand (or left-hand) wall-following state machine on your existing SegmentoroidBoard grid—with a buried-cell recovery jump so Crawler smoothly snap to the newly carved perimeter whenever you swallow their old wall inside a captured territory.
+To add patrolling Crawler in Unity 7, the cleanest approach is a right-hand (or left-hand) wall-following state machine on your existing SectoroidBoard grid—with a buried-cell recovery jump so Crawler smoothly snap to the newly carved perimeter whenever you swallow their old wall inside a captured territory.
 
 How Wall-Following Crawler Work on a Grid
 
@@ -701,9 +701,9 @@ How Wall-Following Crawler Work on a Grid
 • Surviving territory captures: When you enclose an area that traps a Crawler inside solid Claimed cells, IsBorderCell becomes false for its position. In that case, SnapToNearestBorder finds the closest valid perimeter cell so it immediately resumes patrolling the new edge.
 • Hunter Crawler behavior (optional toggle): When chaseActiveTrail is enabled, a Crawler can step onto Drawing cells to pursue you along your unfinished line—the Hunter Crawler escalation.
 
-1. Helper Methods to Add to SegmentoroidBoard.cs
+1. Helper Methods to Add to SectoroidBoard.cs
 
-Expose these four lightweight methods on SegmentoroidBoard so any number of SegmentoroidCrawler components can query and snap to the border without touching private grid arrays:
+Expose these four lightweight methods on SectoroidBoard so any number of SectoroidCrawler components can query and snap to the border without touching private grid arrays:
 csharp
 public int Cols => cols;
 public int Rows => rows;
@@ -767,7 +767,7 @@ public void KillPlayerFromHazard()
 }
 Use code with caution.
 
-2. SegmentoroidCrawler.cs (Unity 7 / C# 14 / URP)
+2. SectoroidCrawler.cs (Unity 7 / C# 14 / URP)
 
 Attach this to a Crawler GameObject (or spawn two of them at the top corners with clockwise = true and clockwise = false). It procedurally builds an animated spinning star/diamond mesh in URP and moves smoothly between grid cells.
 csharp
@@ -776,10 +776,10 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
-public sealed class SegmentoroidCrawler : MonoBehaviour
+public sealed class SectoroidCrawler : MonoBehaviour
 {
     [Header("Board Reference")]
-    [SerializeField] private SegmentoroidBoard board = null!;
+    [SerializeField] private SectoroidBoard board = null!;
 
     [Header("Patrol Behavior")]
     [SerializeField] private Vector2Int startCell = new(0, 99);
@@ -827,7 +827,7 @@ public sealed class SegmentoroidCrawler : MonoBehaviour
         Shader? shader = Shader.Find("Universal Render Pipeline/Unlit");
         if (shader == null) shader = Shader.Find("Sprites/Default");
 
-        _material = new Material(shader) { name = "SegmentoroidCrawlerMat" };
+        _material = new Material(shader) { name = "SectoroidCrawlerMat" };
         _material.SetInt("_Cull", (int)CullMode.Off);
         GetComponent<MeshRenderer>().sharedMaterial = _material;
         UpdateVisualColor();
@@ -920,7 +920,7 @@ public sealed class SegmentoroidCrawler : MonoBehaviour
 
     private void BuildSparkMesh()
     {
-        _mesh = new Mesh { name = "SegmentoroidCrawlerMesh" };
+        _mesh = new Mesh { name = "SectoroidCrawlerMesh" };
 
         // 8-point star (alternating outer spikes and inner valley vertices)
         const int points = 8;
@@ -950,7 +950,7 @@ Use code with caution.
 
 Unity 7 Scene Setup
 
-1. Create two empty GameObjects: Crawler_CW and Crawler_CCW, and attach SegmentoroidCrawler.cs to both.
+1. Create two empty GameObjects: Crawler_CW and Crawler_CCW, and attach SectoroidCrawler.cs to both.
 2. Assign Board to the Board slot on each.
 3. Configure them so they split up along the top border right away:
 	• Crawler_CW: Start Cell = (79, 99), Clockwise = true
@@ -960,25 +960,25 @@ Would you like to add the burning Fuse timer (that chases along your Drawing tra
 
 multi-Wisp region splitting
 
-To support multi-Wisp region splitting in Unity 7, replace the single SegmentoroidRibbon reference on SegmentoroidBoard with a List<SegmentoroidRibbon> and run a connected-components flood fill on every capture.
+To support multi-Wisp region splitting in Unity 7, replace the single SectoroidRibbon reference on SectoroidBoard with a List<SectoroidRibbon> and run a connected-components flood fill on every capture.
 
 How Multi-Wisp Region Splitting Works
 
 Completing a line across open space splits the unclaimed playfield into two (or more) isolated regions:
-1. Union of Wisp Regions: We seed the BFS from every active SegmentoroidRibbon. Any Empty region containing at least one Wisp stays open (Empty), while any pocket with zero Wisp gets filled in as Claimed.
-2. Detecting a Split: By tagging each connected Empty pocket with a region ID (1, 2, ...) during that same BFS pass, we can check which region ID each SegmentoroidRibbon landed in:
-	• If two Wisp now have different region IDs, the player successfully split them into separate rooms (triggering an OnSegmentoroidSplit event for your score multiplier/stage-clear logic).
-	• Because SegmentoroidRibbon already bounces off Claimed cells, each Wisp automatically remains trapped inside its own newly carved room.
+1. Union of Wisp Regions: We seed the BFS from every active SectoroidRibbon. Any Empty region containing at least one Wisp stays open (Empty), while any pocket with zero Wisp gets filled in as Claimed.
+2. Detecting a Split: By tagging each connected Empty pocket with a region ID (1, 2, ...) during that same BFS pass, we can check which region ID each SectoroidRibbon landed in:
+	• If two Wisp now have different region IDs, the player successfully split them into separate rooms (triggering an OnSectoroidSplit event for your score multiplier/stage-clear logic).
+	• Because SectoroidRibbon already bounces off Claimed cells, each Wisp automatically remains trapped inside its own newly carved room.
 
-1. Updates to SegmentoroidBoard.cs (Multi-Wisp & Split Detection)
+1. Updates to SectoroidBoard.cs (Multi-Wisp & Split Detection)
 
-Swap the single wispRibbon field for a List<SegmentoroidRibbon>, add a regionIds array (int[]), and replace CompleteCapture() and CheckWispTrailCollision() with the multi-Wisp versions below:
+Swap the single wispRibbon field for a List<SectoroidRibbon>, add a regionIds array (int[]), and replace CompleteCapture() and CheckWispTrailCollision() with the multi-Wisp versions below:
 csharp
 [Header("Enemies")]
-[SerializeField] private List<SegmentoroidRibbon> wispRibbons = [];
+[SerializeField] private List<SectoroidRibbon> wispRibbons = [];
 
 /// <summary>Invoked when a territory cut isolates two or more Wisp into separate rooms. Passes the number of distinct Wisp rooms.</summary>
-public event System.Action<int>? OnSegmentoroidSplit;
+public event System.Action<int>? OnSectoroidSplit;
 
 private int[] _regionIds = [];
 private int _previousDistinctWispRooms = 1;
@@ -1002,7 +1002,7 @@ private void CompleteCapture()
     HashSet<int> occupiedRegions = [];
 
     // Flood-fill from every active Wisp so any pocket containing a Wisp stays open
-    foreach (SegmentoroidRibbon wisp in wispRibbons)
+    foreach (SectoroidRibbon wisp in wispRibbons)
     {
         if (wisp == null || !wisp.isActiveAndEnabled) continue;
 
@@ -1046,7 +1046,7 @@ private void CompleteCapture()
     // Fire split event whenever the Wisp are newly divided into more separate rooms than before
     if (occupiedRegions.Count > _previousDistinctWispRooms)
     {
-        OnSegmentoroidSplit?.Invoke(occupiedRegions.Count);
+        OnSectoroidSplit?.Invoke(occupiedRegions.Count);
     }
     _previousDistinctWispRooms = Mathf.Max(1, occupiedRegions.Count);
 }
@@ -1091,7 +1091,7 @@ private void CheckWispTrailCollision()
 {
     if (!_isDrawing) return;
 
-    foreach (SegmentoroidRibbon wisp in wispRibbons)
+    foreach (SectoroidRibbon wisp in wispRibbons)
     {
         if (wisp == null || !wisp.isActiveAndEnabled) continue;
 
@@ -1127,13 +1127,13 @@ private bool SegmentHitsDrawingCell(Vector2Int ca, Vector2Int cb)
 
 Use code with caution.
 
-2. Optional Hue Offset on SegmentoroidRibbon.cs
+2. Optional Hue Offset on SectoroidRibbon.cs
 
-When running two Wisp at once, adding a hueOffset field to SegmentoroidRibbon keeps them visually distinct:
+When running two Wisp at once, adding a hueOffset field to SectoroidRibbon keeps them visually distinct:
 csharp
 [SerializeField, Range(0f, 1f)] private float hueOffset;
 Use code with caution.
-Then inside SegmentoroidRibbon.RebuildMesh(), add hueOffset to baseHue:
+Then inside SectoroidRibbon.RebuildMesh(), add hueOffset to baseHue:
 csharp
 float baseHue = Mathf.Repeat(Time.time * hueScrollSpeed + hueOffset, 1f);
 Use code with caution.
@@ -1143,7 +1143,7 @@ Unity 7 Scene Setup
 1. Duplicate your Wisp GameObject (Ctrl+D / Cmd+D) so you have Wisp_A and Wisp_B.
 2. On Wisp_B, set Hue Offset to 0.5 and offset its starting position slightly (e.g., (3, 1, -0.1)) so the two Wisp don't start stacked on top of each other.
 3. On Board, add both Wisp_A and Wisp_B to the Wisp Ribbons list in the Inspector.
-4. Press Play: if you draw a dividing wall between the two Wisp, neither room gets filled—both stay active with one Wisp trapped on each side, and OnSegmentoroidSplit fires.
+4. Press Play: if you draw a dividing wall between the two Wisp, neither room gets filled—both stay active with one Wisp trapped on each side, and OnSectoroidSplit fires.
 Would you like to add Fast Draw vs. Slow Draw (two distinct speeds and fill colors with separate point multipliers) or the burning Fuse timer when you pause mid-cut?
 
 Fast Draw vs. Slow Draw
@@ -1156,9 +1156,9 @@ How Fast Draw vs. Slow Draw Works
 • Locked per cut: Once you step out into open space (_isDrawing = true), the cut stays locked in whichever mode started it until you reconnect to a border—so you can't sprint across 90% of the gap with Fast Draw and tap Slow Draw on the final cell for double points.
 • Per-cell visual memory: Instead of a single Claimed fill color, store a parallel _fillTypes array (0 = None, 1 = Fast, 2 = Slow) so your previously carved Slow Draw territories stay visibly distinct on the board alongside Fast Draw areas.
 
-Updates to SegmentoroidBoard.cs
+Updates to SectoroidBoard.cs
 
-Add these speed, color, and scoring fields to SegmentoroidBoard:
+Add these speed, color, and scoring fields to SectoroidBoard:
 csharp
 [Header("Draw Speeds & Scoring")]
 [SerializeField] private float borderCellsPerSecond = 48f;
@@ -1325,7 +1325,7 @@ UI Toolkit HUD
 Here is a complete UI Toolkit HUD for Unity 7 that builds its visual tree and styling procedurally in C# (so you don't have to wire up external .uxml or .uss files—just attach it to a UIDocument GameObject).
 It displays your Score, Claimed % vs. Target % (with a live progress bar), Active Draw Mode (FAST DRAW, SLOW DRAW, or BORDER), and animated floating callouts whenever you complete a Slow Draw capture or Split multiple Wisp.
 
-SegmentoroidHud.cs (Unity 7 / UI Toolkit / C# 14)
+SectoroidHud.cs (Unity 7 / UI Toolkit / C# 14)
 
 csharp
 #nullable enable
@@ -1333,10 +1333,10 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 [RequireComponent(typeof(UIDocument))]
-public sealed class SegmentoroidHud : MonoBehaviour
+public sealed class SectoroidHud : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private SegmentoroidBoard board = null!;
+    [SerializeField] private SectoroidBoard board = null!;
 
     [Header("Stage Goal")]
     [SerializeField, Range(50f, 95f)] private float targetClaimPercentage = 75f;
@@ -1372,7 +1372,7 @@ public sealed class SegmentoroidHud : MonoBehaviour
         if (board != null)
         {
             board.OnTerritoryClaimed += HandleTerritoryClaimed;
-            board.OnSegmentoroidSplit += HandleSegmentoroidSplit;
+            board.OnSectoroidSplit += HandleSectoroidSplit;
         }
     }
 
@@ -1381,7 +1381,7 @@ public sealed class SegmentoroidHud : MonoBehaviour
         if (board != null)
         {
             board.OnTerritoryClaimed -= HandleTerritoryClaimed;
-            board.OnSegmentoroidSplit -= HandleSegmentoroidSplit;
+            board.OnSectoroidSplit -= HandleSectoroidSplit;
         }
     }
 
@@ -1510,13 +1510,13 @@ public sealed class SegmentoroidHud : MonoBehaviour
         // Update Draw Mode Badge
         switch (board.CurrentDrawMode)
         {
-            case SegmentoroidBoard.DrawMode.Fast:
+            case SectoroidBoard.DrawMode.Fast:
                 _modeBadge.text = "FAST DRAW (1X)";
                 _modeBadge.style.color = new Color(0.35f, 0.82f, 1f);
                 _modeBadge.style.backgroundColor = new Color(0.09f, 0.22f, 0.42f, 0.95f);
                 break;
 
-            case SegmentoroidBoard.DrawMode.Slow:
+            case SectoroidBoard.DrawMode.Slow:
                 _modeBadge.text = "SLOW DRAW (2X)";
                 _modeBadge.style.color = new Color(1f, 0.55f, 0.28f);
                 _modeBadge.style.backgroundColor = new Color(0.42f, 0.16f, 0.08f, 0.95f);
@@ -1540,17 +1540,17 @@ public sealed class SegmentoroidHud : MonoBehaviour
         }
     }
 
-    private void HandleTerritoryClaimed(int cellsClaimed, SegmentoroidBoard.DrawMode mode, int pointsAwarded)
+    private void HandleTerritoryClaimed(int cellsClaimed, SectoroidBoard.DrawMode mode, int pointsAwarded)
     {
         if (pointsAwarded <= 0) return;
 
-        if (mode == SegmentoroidBoard.DrawMode.Slow)
+        if (mode == SectoroidBoard.DrawMode.Slow)
             ShowCallout($"SLOW CAPTURE  +{pointsAwarded:N0} (2X)", new Color(1f, 0.55f, 0.28f), 1.6f);
         else
             ShowCallout($"+{pointsAwarded:N0}", new Color(0.45f, 0.85f, 1f), 1.1f);
     }
 
-    private void HandleSegmentoroidSplit(int roomCount)
+    private void HandleSectoroidSplit(int roomCount)
     {
         ShowCallout($"WISP SPLIT! ({roomCount} ROOMS)", new Color(1f, 0.9f, 0.25f), 2.5f);
     }
@@ -1582,14 +1582,14 @@ Use code with caution.
 Unity 7 Setup
 
 1. Create an empty GameObject named HUD (GameObject > Create Empty).
-2. Attach SegmentoroidHud.cs (Unity automatically adds the required UIDocument component).
-3. Drag your Board GameObject into the Board slot on SegmentoroidHud.
+2. Attach SectoroidHud.cs (Unity automatically adds the required UIDocument component).
+3. Drag your Board GameObject into the Board slot on SectoroidHud.
 4. Slightly shift your Main Camera's Y position upward by ~0.4 units (e.g., (0, 0.4, -10)) so the playfield sits neatly beneath the top HUD bar.
 Would you like to add the burning Fuse timer (that chases along your active trail if you stop moving mid-cut) or a stage-clear / lives game loop wired directly into this HUD?
 
 stage-clear / lives game loop
 
-Here is a complete stage-clear / lives game loop for Unity 7 (SegmentoroidGameManager.cs), along with the small hooks needed in SegmentoroidBoard.cs, SegmentoroidCrawler.cs, and SegmentoroidHud.cs.
+Here is a complete stage-clear / lives game loop for Unity 7 (SectoroidGameManager.cs), along with the small hooks needed in SectoroidBoard.cs, SectoroidCrawler.cs, and SectoroidHud.cs.
 
 How the Arcade Game Loop Works
 
@@ -1597,7 +1597,7 @@ How the Arcade Game Loop Works
 • Stage Clear & Escalation: Reaching the target percentage (default 75%) awards a threshold bonus (1,000 pts per percentage point above 75%), advances the stage counter, resets the board, and scales difficulty (enabling a second Wisp on Stage 2+, speeding up Crawler, and activating Hunter Crawler mode on Stage 3+).
 • Game Over & Instant Restart: Losing all lives displays a GAME OVER banner on your UI Toolkit HUD and lets you press R or Enter to start a fresh run.
 
-1. Small Additions to SegmentoroidBoard.cs
+1. Small Additions to SectoroidBoard.cs
 
 Add an OnPlayerDied event, a ControlsLocked flag (so the player can't move during stage transitions or game over), and update ResetBoard so it preserves your cumulative score across stages:
 csharp
@@ -1637,7 +1637,7 @@ public void AddBonusScore(int points)
 }
 
 Use code with caution.
-Update HandlePlayerMovement, AbortTrail, and KillPlayerFromHazard in SegmentoroidBoard.cs:
+Update HandlePlayerMovement, AbortTrail, and KillPlayerFromHazard in SectoroidBoard.cs:
 csharp
 // At the top of HandlePlayerMovement(float dt):
 if (ControlsLocked) return;
@@ -1664,9 +1664,9 @@ public void KillPlayerFromHazard()
 
 Use code with caution.
 
-2. Add ResetPosition() to SegmentoroidCrawler.cs
+2. Add ResetPosition() to SectoroidCrawler.cs
 
-Add this public method to SegmentoroidCrawler so SegmentoroidGameManager can send patrolling Crawler back to their starting corners on death or stage start, plus a SetSpeed(float) helper:
+Add this public method to SectoroidCrawler so SectoroidGameManager can send patrolling Crawler back to their starting corners on death or stage start, plus a SetSpeed(float) helper:
 csharp
 public void ResetPosition()
 {
@@ -1682,7 +1682,7 @@ public void SetSpeed(float speed) => cellsPerSecond = speed;
 
 Use code with caution.
 
-3. SegmentoroidGameManager.cs (Unity 7 / C# 14)
+3. SectoroidGameManager.cs (Unity 7 / C# 14)
 
 Attach this to a GameManager GameObject. It coordinates lives, stage progression, difficulty scaling, and game-over restarts.
 csharp
@@ -1692,12 +1692,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public sealed class SegmentoroidGameManager : MonoBehaviour
+public sealed class SectoroidGameManager : MonoBehaviour
 {
     [Header("Core References")]
-    [SerializeField] private SegmentoroidBoard board = null!;
-    [SerializeField] private List<SegmentoroidRibbon> wispRibbons = [];
-    [SerializeField] private List<SegmentoroidCrawler> crawlerEnemies = [];
+    [SerializeField] private SectoroidBoard board = null!;
+    [SerializeField] private List<SectoroidRibbon> wispRibbons = [];
+    [SerializeField] private List<SectoroidCrawler> crawlerEnemies = [];
 
     [Header("Rules & Progression")]
     [SerializeField] private int startingLives = 3;
@@ -1725,7 +1725,7 @@ public sealed class SegmentoroidGameManager : MonoBehaviour
         {
             board.OnPlayerDied += HandlePlayerDied;
             board.OnTerritoryClaimed += HandleTerritoryClaimed;
-            board.OnSegmentoroidSplit += HandleSegmentoroidSplit;
+            board.OnSectoroidSplit += HandleSectoroidSplit;
         }
     }
 
@@ -1735,7 +1735,7 @@ public sealed class SegmentoroidGameManager : MonoBehaviour
         {
             board.OnPlayerDied -= HandlePlayerDied;
             board.OnTerritoryClaimed -= HandleTerritoryClaimed;
-            board.OnSegmentoroidSplit -= HandleSegmentoroidSplit;
+            board.OnSectoroidSplit -= HandleSectoroidSplit;
         }
     }
 
@@ -1769,7 +1769,7 @@ public sealed class SegmentoroidGameManager : MonoBehaviour
         OnGameRestarted?.Invoke();
     }
 
-    private void HandleTerritoryClaimed(int cellsClaimed, SegmentoroidBoard.DrawMode mode, int pointsAwarded)
+    private void HandleTerritoryClaimed(int cellsClaimed, SectoroidBoard.DrawMode mode, int pointsAwarded)
     {
         if (_transitioning || IsGameOver) return;
 
@@ -1779,7 +1779,7 @@ public sealed class SegmentoroidGameManager : MonoBehaviour
         }
     }
 
-    private void HandleSegmentoroidSplit(int roomCount)
+    private void HandleSectoroidSplit(int roomCount)
     {
         if (_transitioning || IsGameOver) return;
         board.AddBonusScore(roomCount * splitBonusPerRoom);
@@ -1811,7 +1811,7 @@ public sealed class SegmentoroidGameManager : MonoBehaviour
 
         yield return new WaitForSeconds(1.1f);
 
-        foreach (SegmentoroidCrawler crawler in crawlerEnemies)
+        foreach (SectoroidCrawler crawler in crawlerEnemies)
         {
             if (crawler != null) crawler.ResetPosition();
         }
@@ -1857,7 +1857,7 @@ public sealed class SegmentoroidGameManager : MonoBehaviour
         float speed = baseCrawlerSpeed + (stageNumber - 1) * crawlerSpeedGainPerStage;
         bool superMode = stageNumber >= 3;
 
-        foreach (SegmentoroidCrawler crawler in crawlerEnemies)
+        foreach (SectoroidCrawler crawler in crawlerEnemies)
         {
             if (crawler == null) continue;
             crawler.SetSpeed(speed);
@@ -1869,11 +1869,11 @@ public sealed class SegmentoroidGameManager : MonoBehaviour
 
 Use code with caution.
 
-4. Wiring Stage, Lives & Game Over into SegmentoroidHud.cs
+4. Wiring Stage, Lives & Game Over into SectoroidHud.cs
 
-Add [SerializeField] private SegmentoroidGameManager gameManager = null!; to SegmentoroidHud, add two labels (_stageLabel and _livesLabel) to topBar, and subscribe to the manager's lifecycle events:
+Add [SerializeField] private SectoroidGameManager gameManager = null!; to SectoroidHud, add two labels (_stageLabel and _livesLabel) to topBar, and subscribe to the manager's lifecycle events:
 csharp
-[SerializeField] private SegmentoroidGameManager gameManager = null!;
+[SerializeField] private SectoroidGameManager gameManager = null!;
 
 private Label _stageLabel = null!;
 private Label _livesLabel = null!;
@@ -1900,7 +1900,7 @@ private void HandleGameRestarted()
 }
 
 Use code with caution.
-And inside SegmentoroidHud.Update(), update the stage and lives labels right alongside _scoreLabel:
+And inside SectoroidHud.Update(), update the stage and lives labels right alongside _scoreLabel:
 csharp
 if (gameManager != null)
 {
@@ -1912,9 +1912,9 @@ Use code with caution.
 
 Unity 7 Scene Wiring
 
-1. Create an empty GameObject named GameManager and attach SegmentoroidGameManager.cs.
+1. Create an empty GameObject named GameManager and attach SectoroidGameManager.cs.
 2. Assign Board, your Wisp_A / Wisp_B list, and your Crawler_CW / Crawler_CCW list in the Inspector.
-3. Drag GameManager into the Game Manager slot on SegmentoroidHud.
+3. Drag GameManager into the Game Manager slot on SectoroidHud.
 4. Press Play—clearing 75% advances to Stage 2 (activating the second Wisp), Stage 3 upgrades Crawler into trail-chasing Hunter Crawler, and losing all 3 lives triggers the Game Over prompt with [R] instant restart.
 Would you like to add the burning Fuse timer (the final core arcade hazard that ignites on your trail if you stop moving mid-cut) or procedural retro WebAudio/AudioClip sound effects (draw buzz, capture chime, Wisp split, and death explosion) in Unity 7?
 
@@ -1922,18 +1922,18 @@ procedural retro WebAudio/AudioClip sound effects
 
 To add procedural retro AudioClip sound effects in Unity 7 without external .wav files, synthesize mono PCM buffers at 44,100 Hz via AudioClip.Create and SetData on startup—generating classic 8-bit square, triangle, frequency-swept arpeggios, and LFSR/white-noise bursts.
 
-SegmentoroidSynthAudio.cs (Unity 7 / C# 14)
+SectoroidSynthAudio.cs (Unity 7 / C# 14)
 
 Attach this to a SoundManager GameObject and wire up Board and GameManager. It automatically subscribes to your existing gameplay events and drives a continuous pitch-modulated buzz while carving (Fast Draw vs. Slow Draw).
 csharp
 #nullable enable
 using UnityEngine;
 
-public sealed class SegmentoroidSynthAudio : MonoBehaviour
+public sealed class SectoroidSynthAudio : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private SegmentoroidBoard board = null!;
-    [SerializeField] private SegmentoroidGameManager gameManager = null!;
+    [SerializeField] private SectoroidBoard board = null!;
+    [SerializeField] private SectoroidGameManager gameManager = null!;
 
     [Header("Master Volume")]
     [SerializeField, Range(0f, 1f)] private float masterVolume = 0.35f;
@@ -1971,7 +1971,7 @@ public sealed class SegmentoroidSynthAudio : MonoBehaviour
         if (board != null)
         {
             board.OnTerritoryClaimed += HandleTerritoryClaimed;
-            board.OnSegmentoroidSplit += HandleSegmentoroidSplit;
+            board.OnSectoroidSplit += HandleSectoroidSplit;
         }
         if (gameManager != null)
         {
@@ -1986,7 +1986,7 @@ public sealed class SegmentoroidSynthAudio : MonoBehaviour
         if (board != null)
         {
             board.OnTerritoryClaimed -= HandleTerritoryClaimed;
-            board.OnSegmentoroidSplit -= HandleSegmentoroidSplit;
+            board.OnSectoroidSplit -= HandleSectoroidSplit;
         }
         if (gameManager != null)
         {
@@ -2021,7 +2021,7 @@ public sealed class SegmentoroidSynthAudio : MonoBehaviour
             }
 
             // Higher pitch warble for Fast Draw, lower tense hum for Slow Draw
-            float basePitch = board.CurrentDrawMode == SegmentoroidBoard.DrawMode.Slow ? 0.72f : 1.15f;
+            float basePitch = board.CurrentDrawMode == SectoroidBoard.DrawMode.Slow ? 0.72f : 1.15f;
             _drawLoopSource.pitch = basePitch + Mathf.Sin(Time.time * 28f) * 0.06f;
         }
         else if (_drawLoopSource.isPlaying)
@@ -2030,14 +2030,14 @@ public sealed class SegmentoroidSynthAudio : MonoBehaviour
         }
     }
 
-    private void HandleTerritoryClaimed(int cells, SegmentoroidBoard.DrawMode mode, int points)
+    private void HandleTerritoryClaimed(int cells, SectoroidBoard.DrawMode mode, int points)
     {
         if (points <= 0) return;
-        AudioClip clip = mode == SegmentoroidBoard.DrawMode.Slow ? _captureSlowClip : _captureFastClip;
+        AudioClip clip = mode == SectoroidBoard.DrawMode.Slow ? _captureSlowClip : _captureFastClip;
         _sfxSource.PlayOneShot(clip, masterVolume);
     }
 
-    private void HandleSegmentoroidSplit(int rooms) =>
+    private void HandleSectoroidSplit(int rooms) =>
         _sfxSource.PlayOneShot(_splitFanfareClip, masterVolume * 1.1f);
 
     private void HandleLifeLost(int remainingLives) =>
@@ -2052,25 +2052,25 @@ public sealed class SegmentoroidSynthAudio : MonoBehaviour
     private void BuildAllClips()
     {
         // 1. Seamless 1-second loopable square/saw buzz for active trail drawing
-        _drawBuzzClip = CreateSeamlessLoop("SegmentoroidDrawBuzz", 140f, 1.0f, WaveType.Sawtooth);
+        _drawBuzzClip = CreateSeamlessLoop("SectoroidDrawBuzz", 140f, 1.0f, WaveType.Sawtooth);
 
         // 2. Fast capture: quick rising 3-note arpeggio (C5 - E5 - G5)
-        _captureFastClip = CreateArpeggio("SegmentoroidCaptureFast", [523.25f, 659.25f, 783.99f], 0.055f, WaveType.Square);
+        _captureFastClip = CreateArpeggio("SectoroidCaptureFast", [523.25f, 659.25f, 783.99f], 0.055f, WaveType.Square);
 
         // 3. Slow capture (2x): richer 4-note octave arpeggio (C5 - E5 - G5 - C6)
-        _captureSlowClip = CreateArpeggio("SegmentoroidCaptureSlow", [523.25f, 659.25f, 783.99f, 1046.50f], 0.065f, WaveType.Square);
+        _captureSlowClip = CreateArpeggio("SectoroidCaptureSlow", [523.25f, 659.25f, 783.99f, 1046.50f], 0.065f, WaveType.Square);
 
         // 4. Wisp split fanfare: rapid arcade power-up sweep
-        _splitFanfareClip = CreateArpeggio("SegmentoroidSplit", [440f, 554.37f, 659.25f, 880f, 1108.73f, 1318.51f], 0.06f, WaveType.Triangle);
+        _splitFanfareClip = CreateArpeggio("SectoroidSplit", [440f, 554.37f, 659.25f, 880f, 1108.73f, 1318.51f], 0.06f, WaveType.Triangle);
 
         // 5. Death explosion: pitched-down retro white-noise burst
-        _deathExplosionClip = CreateNoiseExplosion("SegmentoroidDeath", 0.55f);
+        _deathExplosionClip = CreateNoiseExplosion("SectoroidDeath", 0.55f);
 
         // 6. Stage clear fanfare
-        _stageClearClip = CreateArpeggio("SegmentoroidStageClear", [523.25f, 659.25f, 783.99f, 1046.50f, 783.99f, 1046.50f], 0.11f, WaveType.Square);
+        _stageClearClip = CreateArpeggio("SectoroidStageClear", [523.25f, 659.25f, 783.99f, 1046.50f, 783.99f, 1046.50f], 0.11f, WaveType.Square);
 
         // 7. Game over descending cadence
-        _gameOverClip = CreateArpeggio("SegmentoroidGameOver", [392.00f, 369.99f, 349.23f, 329.63f, 261.63f], 0.16f, WaveType.Sawtooth);
+        _gameOverClip = CreateArpeggio("SectoroidGameOver", [392.00f, 369.99f, 349.23f, 329.63f, 261.63f], 0.16f, WaveType.Sawtooth);
     }
 
     private static AudioClip CreateSeamlessLoop(string clipName, float freq, float durationSeconds, WaveType wave)
@@ -2169,7 +2169,7 @@ Use code with caution.
 
 Unity 7 Setup
 
-1. Create an empty GameObject named SoundManager and attach SegmentoroidSynthAudio.cs.
+1. Create an empty GameObject named SoundManager and attach SectoroidSynthAudio.cs.
 2. Drag Board and GameManager into its two Inspector slots (ensure your Main Camera has an AudioListener attached, which Unity adds by default).
 3. Press Play—carving plays a warbling synth buzz (pitched higher for Fast Draw and lower for Slow Draw), captures trigger rising arpeggios, splitting Wisp plays a power-up fanfare, and collisions trigger a down-sweeping 8-bit LFSR explosion.
 Would you like to add the burning Fuse timer (the final classic arcade hazard that ignites on your active line when you pause mid-cut, complete with a crackling fuse sound hook) or packaging & URP post-processing glow (Bloom) so the Wisp ribbon and Crawler pop like an arcade CRT?
@@ -2180,7 +2180,7 @@ To make the Wisp ribbon, trails, and Crawler pop like an arcade CRT in Unity 7, 
 
 1. Enabling HDR Glow (Bloom) in URP
 
-Because your SegmentoroidBoard background sits near (10, 12, 22) (~0.04 linear brightness), setting a Bloom threshold around 1.0 ensures only HDR colors (> 1.0 intensity) glow while your board fill stays sharp.
+Because your SectoroidBoard background sits near (10, 12, 22) (~0.04 linear brightness), setting a Bloom threshold around 1.0 ensures only HDR colors (> 1.0 intensity) glow while your board fill stays sharp.
 
 A. Scene & Camera Setup
 
@@ -2194,10 +2194,10 @@ A. Scene & Camera Setup
 		• Scatter: 0.65
 	• (Optional) Click Add Override > Post-processing > Vignette (Intensity: 0.25) for a subtle curved CRT corner shadow.
 
-B. Feeding HDR Colors into SegmentoroidRibbon and SegmentoroidCrawler
+B. Feeding HDR Colors into SectoroidRibbon and SectoroidCrawler
 
-Color32 clamps RGB channels to [0..255] (1.0), which won't trigger Bloom above a 1.0 threshold. Switching SegmentoroidRibbon to Mesh.SetColors(List<Color>) (or Color[]) and boosting the RGB multiplier lets the ribbon glow natively:
-In SegmentoroidRibbon.cs:
+Color32 clamps RGB channels to [0..255] (1.0), which won't trigger Bloom above a 1.0 threshold. Switching SectoroidRibbon to Mesh.SetColors(List<Color>) (or Color[]) and boosting the RGB multiplier lets the ribbon glow natively:
+In SectoroidRibbon.cs:
 Add a [SerializeField, Range(1f, 4f)] private float hdrGlowIntensity = 2.2f; field, swap _colors from Color32[] to Color[], and update the color assignment inside RebuildMesh():
 csharp
 Color col = Color.HSVToRGB(hue, 0.9f, brightness) * hdrGlowIntensity;
@@ -2209,7 +2209,7 @@ _colors[v + 2] = col;
 _colors[v + 3] = col;
 Use code with caution.
 (Use _mesh.colors = _colors; instead of _mesh.colors32 = _colors;.)
-In SegmentoroidCrawler.cs:
+In SectoroidCrawler.cs:
 Multiply the color passed to _material by 2.4f inside UpdateVisualColor():
 csharp
 private void UpdateVisualColor()
@@ -2227,9 +2227,9 @@ Use code with caution.
 
 1. Verify Runtime Asset Survival:
 	• All shaders referenced via Shader.Find(...) in our scripts (Universal Render Pipeline/Unlit and Universal Render Pipeline/Particles/Unlit) are included in URP builds automatically, provided a URP Asset is assigned in Edit > Project Settings > Graphics > Default Render Pipeline.
-	• Because SegmentoroidHud.cs creates its PanelSettings at runtime when none is assigned, make sure you create a real PanelSettings asset (Assets > Create > UI Toolkit > Panel Settings Asset) and assign it to the UIDocument component on HUD—otherwise Unity's build stripper may strip unused UI Toolkit default shaders in a standalone player.
+	• Because SectoroidHud.cs creates its PanelSettings at runtime when none is assigned, make sure you create a real PanelSettings asset (Assets > Create > UI Toolkit > Panel Settings Asset) and assign it to the UIDocument component on HUD—otherwise Unity's build stripper may strip unused UI Toolkit default shaders in a standalone player.
 2. Configure Player Settings (Edit > Project Settings > Player):
-	• Company Name & Product Name: Set your studio and game title (e.g., Segmentoroid).
+	• Company Name & Product Name: Set your studio and game title (e.g., Sectoroid).
 	• Resolution and Presentation: Set Fullscreen Mode to Fullscreen Window (or Windowed at 1280 × 720 / 1920 × 1080 so the 16:10 board and top HUD bar keep crisp proportions).
 3. Build via Build Profiles (File > Build Profiles):
 	• Click Add Open Scenes to include your active game scene.
@@ -2246,7 +2246,7 @@ To add a CRT scanline full-screen URP Renderer Feature in Unity 7, pair a URP Fu
 
 Create a new shader asset (Assets > Create > Shader > Unlit Shader), name it CrtArcadeEffect, and replace its contents with the URP Render Graph–compatible HLSL below:
 hlsl
-Shader "Hidden/Segmentoroid/CrtArcadeEffect"
+Shader "Hidden/Sectoroid/CrtArcadeEffect"
 {
     Properties
     {
@@ -2344,16 +2344,16 @@ Use code with caution.
 		• Fetch Color Buffer: Checked (supplies _BlitTexture to the shader).
 		• Pass Material: Drag in M_CrtArcadeEffect.
 4. Verify UI Toolkit Layering (Optional):
-	• By default, FullScreenPassRendererFeature runs before Screen Space Overlay UI, so your SegmentoroidHud stays razor-sharp above the curved screen—or if you want the HUD inside the curved CRT glass too, switch your PanelSettings Render Mode to World Space or Render Texture.
+	• By default, FullScreenPassRendererFeature runs before Screen Space Overlay UI, so your SectoroidHud stays razor-sharp above the curved screen—or if you want the HUD inside the curved CRT glass too, switch your PanelSettings Render Mode to World Space or Render Texture.
 Would you like to add a persistent high-score leaderboard (saved via JSON on the HUD) or a burning Fuse timer (that chases along your active trail if you stop moving mid-cut) to finish off the core arcade feature set?
 
 persistent high-score leaderboard
 
 To add a persistent high-score leaderboard in Unity 7, store the top 5 runs in a JSON file at Application.persistentDataPath (which works reliably across Windows, macOS, Linux, and WebGL without PlayerPrefs string-size limits) and display an arcade-style Top 5 Overlay on your existing UI Toolkit HUD whenever OnGameOver fires.
 
-1. SegmentoroidLeaderboard.cs (JSON Persistence & Top-5 Sorting)
+1. SectoroidLeaderboard.cs (JSON Persistence & Top-5 Sorting)
 
-Attach this to your GameManager GameObject. When OnGameOver triggers, it records the player's score and stage reached, sorts the top 5 entries, saves them to segmentoroid_highscores.json, and exposes the ranked list to SegmentoroidHud.
+Attach this to your GameManager GameObject. When OnGameOver triggers, it records the player's score and stage reached, sorts the top 5 entries, saves them to sectoroid_highscores.json, and exposes the ranked list to SectoroidHud.
 csharp
 #nullable enable
 using System;
@@ -2362,11 +2362,11 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-public sealed class SegmentoroidLeaderboard : MonoBehaviour
+public sealed class SectoroidLeaderboard : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private SegmentoroidBoard board = null!;
-    [SerializeField] private SegmentoroidGameManager gameManager = null!;
+    [SerializeField] private SectoroidBoard board = null!;
+    [SerializeField] private SectoroidGameManager gameManager = null!;
 
     [Header("Settings")]
     [SerializeField] private int maxEntries = 5;
@@ -2388,7 +2388,7 @@ public sealed class SegmentoroidLeaderboard : MonoBehaviour
     }
 
     private ScoreTable _table = new();
-    private string SavePath => Path.Combine(Application.persistentDataPath, "segmentoroid_highscores.json");
+    private string SavePath => Path.Combine(Application.persistentDataPath, "sectoroid_highscores.json");
 
     public IReadOnlyList<ScoreEntry> Entries => _table.Entries;
     public int HighScore => _table.Entries.Count > 0 ? _table.Entries[0].Score : 0;
@@ -2491,7 +2491,7 @@ public sealed class SegmentoroidLeaderboard : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[SegmentoroidLeaderboard] Failed to load scores: {ex.Message}");
+            Debug.LogWarning($"[SectoroidLeaderboard] Failed to load scores: {ex.Message}");
             _table = new ScoreTable();
         }
     }
@@ -2505,21 +2505,21 @@ public sealed class SegmentoroidLeaderboard : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[SegmentoroidLeaderboard] Failed to save scores: {ex.Message}");
+            Debug.LogWarning($"[SectoroidLeaderboard] Failed to save scores: {ex.Message}");
         }
     }
 }
 Use code with caution.
 
-2. Displaying High Score & Game-Over Table in SegmentoroidHud.cs
+2. Displaying High Score & Game-Over Table in SectoroidHud.cs
 
-Add a [SerializeField] private SegmentoroidLeaderboard leaderboard = null!; reference to SegmentoroidHud, along with a HI-SCORE label in the top bar and a centered Top 5 Leaderboard Panel that pops up automatically on Game Over.
+Add a [SerializeField] private SectoroidLeaderboard leaderboard = null!; reference to SectoroidHud, along with a HI-SCORE label in the top bar and a centered Top 5 Leaderboard Panel that pops up automatically on Game Over.
 
 A. Fields & Event Wiring
 
-Add these fields and event subscriptions inside SegmentoroidHud:
+Add these fields and event subscriptions inside SectoroidHud:
 csharp
-[SerializeField] private SegmentoroidLeaderboard leaderboard = null!;
+[SerializeField] private SectoroidLeaderboard leaderboard = null!;
 
 private Label _highScoreLabel = null!;
 private VisualElement _leaderboardPanel = null!;
@@ -2581,7 +2581,7 @@ Use code with caution.
 
 C. Updating the Top Bar & Rendering Rows
 
-In SegmentoroidHud.Update(), keep the live HI-SCORE counter updated even mid-run if the player beats the standing record:
+In SectoroidHud.Update(), keep the live HI-SCORE counter updated even mid-run if the player beats the standing record:
 csharp
 if (leaderboard != null)
 {
@@ -2596,7 +2596,7 @@ private void RefreshLeaderboardView()
     if (leaderboard == null || _leaderboardRows == null) return;
 
     _leaderboardRows.Clear();
-    IReadOnlyList<SegmentoroidLeaderboard.ScoreEntry> entries = leaderboard.Entries;
+    IReadOnlyList<SectoroidLeaderboard.ScoreEntry> entries = leaderboard.Entries;
 
     if (entries.Count == 0)
     {
@@ -2608,7 +2608,7 @@ private void RefreshLeaderboardView()
 
     for (int i = 0; i < entries.Count; i++)
     {
-        SegmentoroidLeaderboard.ScoreEntry entry = entries[i];
+        SectoroidLeaderboard.ScoreEntry entry = entries[i];
         bool isNewRecord = (i == leaderboard.LastPlacedRank);
         Color rowColor = isNewRecord ? new Color(1f, 0.88f, 0.28f) : new Color(0.88f, 0.94f, 1f);
 
@@ -2637,18 +2637,18 @@ Use code with caution.
 
 Unity 7 Setup
 
-1. Add SegmentoroidLeaderboard.cs to your GameManager GameObject and assign Board and Game Manager.
-2. Drag GameManager into the new Leaderboard slot on SegmentoroidHud.
-3. Run a session and lose all 3 lives—your Top 5 table saves to segmentoroid_highscores.json and highlights your latest run in gold if it placed.
+1. Add SectoroidLeaderboard.cs to your GameManager GameObject and assign Board and Game Manager.
+2. Drag GameManager into the new Leaderboard slot on SectoroidHud.
+3. Run a session and lose all 3 lives—your Top 5 table saves to sectoroid_highscores.json and highlights your latest run in gold if it placed.
 Would you like to add 3-letter arcade initial entry on the Game Over panel before saving, or implement the burning Fuse timer (that chases along your active line when you pause mid-cut)?
 
 3-letter arcade initial entry
 
-To add 3-letter arcade initial entry (A–Z, 0–9, -) on the Game Over panel before saving, have SegmentoroidLeaderboard check if a run qualifies for the Top 5 first (QualifiesForTop5), pause [R]/[Enter] instant restarts while initial entry is active, and let the player cycle characters with Up/Down and advance slots with Left/Right or Enter.
+To add 3-letter arcade initial entry (A–Z, 0–9, -) on the Game Over panel before saving, have SectoroidLeaderboard check if a run qualifies for the Top 5 first (QualifiesForTop5), pause [R]/[Enter] instant restarts while initial entry is active, and let the player cycle characters with Up/Down and advance slots with Left/Right or Enter.
 
-1. Updated SegmentoroidLeaderboard.cs (Qualifying Check & Pending Entry State)
+1. Updated SectoroidLeaderboard.cs (Qualifying Check & Pending Entry State)
 
-Replace HandleGameOver and add QualifiesForTop5 + SubmitPendingScore so scores wait for initial confirmation before writing to segmentoroid_highscores.json:
+Replace HandleGameOver and add QualifiesForTop5 + SubmitPendingScore so scores wait for initial confirmation before writing to sectoroid_highscores.json:
 csharp
 public bool IsEnteringInitials { get; private set; }
 public int PendingScore { get; private set; }
@@ -2701,11 +2701,11 @@ public void SubmitPendingScore(string initials)
 
 Use code with caution.
 
-2. Guard Restart Input in SegmentoroidGameManager.cs
+2. Guard Restart Input in SectoroidGameManager.cs
 
-Update SegmentoroidGameManager.Update() so pressing R or Enter doesn't accidentally wipe the screen while the player is typing or confirming their 3-letter initials:
+Update SectoroidGameManager.Update() so pressing R or Enter doesn't accidentally wipe the screen while the player is typing or confirming their 3-letter initials:
 csharp
-[SerializeField] private SegmentoroidLeaderboard? leaderboard;
+[SerializeField] private SectoroidLeaderboard? leaderboard;
 
 private void Update()
 {
@@ -2720,15 +2720,15 @@ private void Update()
 }
 
 Use code with caution.
-(Assign GameManager into SegmentoroidGameManager's Leaderboard slot in the Inspector.)
+(Assign GameManager into SectoroidGameManager's Leaderboard slot in the Inspector.)
 
-3. Arcade Initial Selector in SegmentoroidHud.cs
+3. Arcade Initial Selector in SectoroidHud.cs
 
 Add a 3-slot character drum (A–Z, 0–9, -) inside _leaderboardPanel that appears whenever OnInitialEntryRequested fires, then swaps directly to the saved Top 5 table once confirmed.
 
 A. Fields & Event Subscriptions
 
-Add these fields to SegmentoroidHud:
+Add these fields to SectoroidHud:
 csharp
 private const string InitialCharset = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-";
 
@@ -2806,9 +2806,9 @@ _leaderboardPanel.Add(_initialEntryContainer);
 
 Use code with caution.
 
-C. Handling Arcade Wheel Input (inside SegmentoroidHud.Update())
+C. Handling Arcade Wheel Input (inside SectoroidHud.Update())
 
-Call HandleInitialEntryInput() at the top of SegmentoroidHud.Update():
+Call HandleInitialEntryInput() at the top of SectoroidHud.Update():
 csharp
 private void HandleInitialEntryRequested()
 {
@@ -2895,7 +2895,7 @@ Would you like to add the burning Fuse timer (the final classic arcade hazard th
 
 burning Fuse timer
 
-To add the burning Fuse timer in Unity 7, track an inactivity timer whenever _isDrawing is active on SegmentoroidBoard: if the player pauses mid-cut longer than fuseIgnitionDelay (e.g., 0.45s), a glowing spark ignites at _trail[0] (where you left the wall) and burns forward along _trail toward your marker—pausing in place if you resume moving, and killing you if it reaches your current cell.
+To add the burning Fuse timer in Unity 7, track an inactivity timer whenever _isDrawing is active on SectoroidBoard: if the player pauses mid-cut longer than fuseIgnitionDelay (e.g., 0.45s), a glowing spark ignites at _trail[0] (where you left the wall) and burns forward along _trail toward your marker—pausing in place if you resume moving, and killing you if it reaches your current cell.
 
 How the Arcade Fuse Works
 
@@ -2903,9 +2903,9 @@ How the Arcade Fuse Works
 • Ignition & Pursuit: Once _stallTimer >= fuseIgnitionDelay, _fuseActive turns true at _fuseTrailIndex = 0. While stalled, _fuseTrailIndex advances along _trail at fuseCellsPerSecond (slightly faster than Slow Draw so pausing during a Slow Draw is extra dangerous), consuming burned trail cells behind it.
 • Resuming Movement: The moment you start moving again (StepPlayer), _stallTimer resets and the fuse holds its position on the line—giving you a tense race to reach the opposite wall before stalling again.
 
-1. Updates to SegmentoroidBoard.cs (Fuse State, Texture Rendering & Events)
+1. Updates to SectoroidBoard.cs (Fuse State, Texture Rendering & Events)
 
-Add these fuse settings, events, and private state fields to SegmentoroidBoard:
+Add these fuse settings, events, and private state fields to SectoroidBoard:
 csharp
 [Header("Burning Fuse Hazard")]
 [SerializeField] private float fuseIgnitionDelay = 0.45f;
@@ -2933,7 +2933,7 @@ private void ResetFuseState()
 }
 Use code with caution.
 (Call ResetFuseState(); inside ResetBoard(), CompleteCapture(), and AbortTrail().)
-Update Update(), HandlePlayerMovement(), and add UpdateFuseHazard() in SegmentoroidBoard.cs:
+Update Update(), HandlePlayerMovement(), and add UpdateFuseHazard() in SectoroidBoard.cs:
 csharp
 private void Update()
 {
@@ -3023,14 +3023,14 @@ if (_isDrawing && _fuseActive && _trail.Count > 0)
 }
 Use code with caution.
 
-2. Optional Crackling Fuse Sound in SegmentoroidSynthAudio.cs
+2. Optional Crackling Fuse Sound in SectoroidSynthAudio.cs
 
-If you want the fuse to crackle audibly while burning, add a third AudioSource (_fuseLoopSource) using a high-pitched LFSR noise loop in SegmentoroidSynthAudio.cs:
+If you want the fuse to crackle audibly while burning, add a third AudioSource (_fuseLoopSource) using a high-pitched LFSR noise loop in SectoroidSynthAudio.cs:
 csharp
 private AudioSource _fuseLoopSource = null!;
 private AudioClip _fuseCrackleClip = null!;
 Use code with caution.
-In Awake() / BuildAllClips(), create _fuseCrackleClip = CreateNoiseExplosion("WispFuseCrackle", 0.4f); (or a steady LFSR noise loop) and set _fuseLoopSource.loop = true;. Then in SegmentoroidSynthAudio.Update():
+In Awake() / BuildAllClips(), create _fuseCrackleClip = CreateNoiseExplosion("WispFuseCrackle", 0.4f); (or a steady LFSR noise loop) and set _fuseLoopSource.loop = true;. Then in SectoroidSynthAudio.Update():
 csharp
 bool fuseBurning = board.IsFuseBurning && !board.ControlsLocked;
 if (fuseBurning)
@@ -3056,11 +3056,11 @@ Would you like to add direct keyboard letter typing for the 3-letter arcade init
 
 pause menu / audio volume & CRT toggle controls
 
-To add a Pause Menu with Audio Volume and CRT Scanline toggle controls in Unity 7, toggle Time.timeScale = 0f when pressing Escape or P (guarding against Game Over or Initial Entry), expose a MasterVolume property on SegmentoroidSynthAudio, toggle the URP FullScreenPassRendererFeature.SetActive(...) directly on your Universal Renderer Data asset, and save preferences via PlayerPrefs.
+To add a Pause Menu with Audio Volume and CRT Scanline toggle controls in Unity 7, toggle Time.timeScale = 0f when pressing Escape or P (guarding against Game Over or Initial Entry), expose a MasterVolume property on SectoroidSynthAudio, toggle the URP FullScreenPassRendererFeature.SetActive(...) directly on your Universal Renderer Data asset, and save preferences via PlayerPrefs.
 
-1. Expose MasterVolume on SegmentoroidSynthAudio.cs
+1. Expose MasterVolume on SectoroidSynthAudio.cs
 
-Add a public property to SegmentoroidSynthAudio so the UI Toolkit slider can adjust volume in real time (and immediately update active loops):
+Add a public property to SectoroidSynthAudio so the UI Toolkit slider can adjust volume in real time (and immediately update active loops):
 csharp
 public float MasterVolume
 {
@@ -3076,9 +3076,9 @@ public float MasterVolume
 }
 Use code with caution.
 
-2. Add Pause State to SegmentoroidGameManager.cs
+2. Add Pause State to SectoroidGameManager.cs
 
-Add an IsPaused state and TogglePause() method to SegmentoroidGameManager so pressing Escape or P freezes simulation cleanly without interfering with Game Over or initial entry:
+Add an IsPaused state and TogglePause() method to SectoroidGameManager so pressing Escape or P freezes simulation cleanly without interfering with Game Over or initial entry:
 csharp
 public bool IsPaused { get; private set; }
 public event System.Action<bool>? OnPauseChanged;
@@ -3121,9 +3121,9 @@ private void OnDestroy()
 Use code with caution.
 (In StartNewGame(), also call SetPaused(false); and Time.timeScale = 1f;.)
 
-3. Pause Menu Overlay in SegmentoroidHud.cs
+3. Pause Menu Overlay in SectoroidHud.cs
 
-Add references for SegmentoroidSynthAudio and your FullScreenPassRendererFeature (from your URP Renderer Data asset), build the centered Pause Menu with interactive UI Toolkit Slider and Toggle controls, and persist settings in PlayerPrefs.
+Add references for SectoroidSynthAudio and your FullScreenPassRendererFeature (from your URP Renderer Data asset), build the centered Pause Menu with interactive UI Toolkit Slider and Toggle controls, and persist settings in PlayerPrefs.
 
 A. Fields & Saved Settings Load
 
@@ -3131,11 +3131,11 @@ csharp
 using UnityEngine.Rendering.Universal;
 
 [Header("Settings Controls")]
-[SerializeField] private SegmentoroidSynthAudio? synthAudio;
+[SerializeField] private SectoroidSynthAudio? synthAudio;
 [SerializeField] private FullScreenPassRendererFeature? crtRendererFeature;
 
-private const string PrefVolumeKey = "Segmentoroid_MasterVolume";
-private const string PrefCrtKey = "Segmentoroid_CrtEnabled";
+private const string PrefVolumeKey = "Sectoroid_MasterVolume";
+private const string PrefCrtKey = "Sectoroid_CrtEnabled";
 
 private VisualElement _pausePanel = null!;
 private Slider _volumeSlider = null!;
@@ -3223,7 +3223,7 @@ _pausePanel.Add(restartBtn);
 root.Add(_pausePanel);
 Use code with caution.
 
-C. Helper Methods in SegmentoroidHud.cs
+C. Helper Methods in SectoroidHud.cs
 
 csharp
 private void HandlePauseChanged(bool isPaused)
@@ -3274,7 +3274,7 @@ Use code with caution.
 Unity 7 Setup
 
 1. Select HUD in the Hierarchy and assign SoundManager to Synth Audio.
-2. To assign Crt Renderer Feature, click the circle picker next to Crt Renderer Feature on SegmentoroidHud (or expand your Universal Renderer Data asset in the Project window to reveal the nested FullScreenPassRendererFeature sub-asset) and drag it into the slot.
+2. To assign Crt Renderer Feature, click the circle picker next to Crt Renderer Feature on SectoroidHud (or expand your Universal Renderer Data asset in the Project window to reveal the nested FullScreenPassRendererFeature sub-asset) and drag it into the slot.
 3. Press Play and hit Escape or P—the game freezes, the UI Toolkit settings panel appears, and toggling CRT Scanlines or dragging SFX Volume updates immediately and saves across sessions.
 Would you like to add gamepad / controller support (via Gamepad.current in the Input System) or particle burst effects when capturing territory or losing a life?
 
@@ -3282,9 +3282,9 @@ particle burst effects
 
 To add particle burst effects in Unity 7 (URP) without relying on external particle textures or prefab assets, procedurally configure a ParticleSystem using URP's Universal Render Pipeline/Particles/Unlit material and trigger HDR-tinted bursts (intensity > 1.0 so they trigger your URP Bloom) at exact world coordinates whenever you capture territory, split a Wisp, ignite a fuse, or lose a life.
 
-1. Expose Capture World Center on SegmentoroidBoard.cs
+1. Expose Capture World Center on SectoroidBoard.cs
 
-Add a LastCaptureWorldPos property and PlayerWorldPos helper to SegmentoroidBoard so particle bursts spawn directly over the newly filled pocket or the player's marker:
+Add a LastCaptureWorldPos property and PlayerWorldPos helper to SectoroidBoard so particle bursts spawn directly over the newly filled pocket or the player's marker:
 csharp
 public Vector3 PlayerWorldPos => CellToWorld(_playerCell, -0.15f);
 public Vector3 LastCaptureWorldPos { get; private set; }
@@ -3321,8 +3321,8 @@ using UnityEngine;
 public sealed class WispParticleBursts : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private SegmentoroidBoard board = null!;
-    [SerializeField] private SegmentoroidGameManager gameManager = null!;
+    [SerializeField] private SectoroidBoard board = null!;
+    [SerializeField] private SectoroidGameManager gameManager = null!;
 
     [Header("HDR Burst Colors (Triggers URP Bloom)")]
     [SerializeField] private Color fastCaptureColor = new(0.35f, 0.85f, 1.0f, 1f);
@@ -3346,7 +3346,7 @@ public sealed class WispParticleBursts : MonoBehaviour
         if (board != null)
         {
             board.OnTerritoryClaimed += HandleTerritoryClaimed;
-            board.OnSegmentoroidSplit += HandleSegmentoroidSplit;
+            board.OnSectoroidSplit += HandleSectoroidSplit;
             board.OnFuseIgnited += HandleFuseIgnited;
         }
         if (gameManager != null)
@@ -3360,7 +3360,7 @@ public sealed class WispParticleBursts : MonoBehaviour
         if (board != null)
         {
             board.OnTerritoryClaimed -= HandleTerritoryClaimed;
-            board.OnSegmentoroidSplit -= HandleSegmentoroidSplit;
+            board.OnSectoroidSplit -= HandleSectoroidSplit;
             board.OnFuseIgnited -= HandleFuseIgnited;
         }
         if (gameManager != null)
@@ -3409,18 +3409,18 @@ public sealed class WispParticleBursts : MonoBehaviour
         renderer.renderMode = ParticleSystemRenderMode.Billboard;
     }
 
-    private void HandleTerritoryClaimed(int cellsClaimed, SegmentoroidBoard.DrawMode mode, int pointsAwarded)
+    private void HandleTerritoryClaimed(int cellsClaimed, SectoroidBoard.DrawMode mode, int pointsAwarded)
     {
         if (cellsClaimed <= 0 || board == null) return;
 
-        Color baseCol = mode == SegmentoroidBoard.DrawMode.Slow ? slowCaptureColor : fastCaptureColor;
+        Color baseCol = mode == SectoroidBoard.DrawMode.Slow ? slowCaptureColor : fastCaptureColor;
         int count = Mathf.Clamp(16 + cellsClaimed / 25, 16, 90);
-        float speedScale = mode == SegmentoroidBoard.DrawMode.Slow ? 1.25f : 1.0f;
+        float speedScale = mode == SectoroidBoard.DrawMode.Slow ? 1.25f : 1.0f;
 
         EmitRadialBurst(board.LastCaptureWorldPos, baseCol, count, speedScale);
     }
 
-    private void HandleSegmentoroidSplit(int roomCount)
+    private void HandleSectoroidSplit(int roomCount)
     {
         if (board == null) return;
         EmitRadialBurst(board.PlayerWorldPos, splitBurstColor, count: 75, speedMultiplier: 1.4f);
@@ -3478,7 +3478,7 @@ Would you like to add gamepad / controller support (via Gamepad.current in the I
 screen shake + hit-stop impact frames
 
 To add screen shake and hit-stop impact frames in Unity 7, attach a single WispCameraJuice.cs script to your Main Camera.
-It uses Time.unscaledDeltaTime so camera trauma decays smoothly even while Time.timeScale is temporarily dropped to 0f during a hit-stop freeze—and safely restores Time.timeScale without fighting your SegmentoroidGameManager Pause Menu.
+It uses Time.unscaledDeltaTime so camera trauma decays smoothly even while Time.timeScale is temporarily dropped to 0f during a hit-stop freeze—and safely restores Time.timeScale without fighting your SectoroidGameManager Pause Menu.
 
 WispCameraJuice.cs (Unity 7 / C# 14)
 
@@ -3490,8 +3490,8 @@ using UnityEngine;
 public sealed class WispCameraJuice : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private SegmentoroidBoard board = null!;
-    [SerializeField] private SegmentoroidGameManager gameManager = null!;
+    [SerializeField] private SectoroidBoard board = null!;
+    [SerializeField] private SectoroidGameManager gameManager = null!;
 
     [Header("Shake Tuning")]
     [SerializeField] private float maxShakeOffset = 0.42f;
@@ -3519,7 +3519,7 @@ public sealed class WispCameraJuice : MonoBehaviour
         if (board != null)
         {
             board.OnTerritoryClaimed += HandleTerritoryClaimed;
-            board.OnSegmentoroidSplit += HandleSegmentoroidSplit;
+            board.OnSectoroidSplit += HandleSectoroidSplit;
             board.OnFuseIgnited += HandleFuseIgnited;
         }
         if (gameManager != null)
@@ -3534,7 +3534,7 @@ public sealed class WispCameraJuice : MonoBehaviour
         if (board != null)
         {
             board.OnTerritoryClaimed -= HandleTerritoryClaimed;
-            board.OnSegmentoroidSplit -= HandleSegmentoroidSplit;
+            board.OnSectoroidSplit -= HandleSectoroidSplit;
             board.OnFuseIgnited -= HandleFuseIgnited;
         }
         if (gameManager != null)
@@ -3603,17 +3603,17 @@ public sealed class WispCameraJuice : MonoBehaviour
         _hitStopRoutine = null;
     }
 
-    private void HandleTerritoryClaimed(int cellsClaimed, SegmentoroidBoard.DrawMode mode, int pointsAwarded)
+    private void HandleTerritoryClaimed(int cellsClaimed, SectoroidBoard.DrawMode mode, int pointsAwarded)
     {
         if (cellsClaimed <= 0) return;
 
         // Subtle tactile thump scaled to capture size, slightly punchier on Slow Draw
         float sizeFactor = Mathf.Clamp01(cellsClaimed / 2500f);
-        float baseTrauma = mode == SegmentoroidBoard.DrawMode.Slow ? 0.28f : 0.16f;
+        float baseTrauma = mode == SectoroidBoard.DrawMode.Slow ? 0.28f : 0.16f;
         AddTrauma(baseTrauma + sizeFactor * 0.25f);
     }
 
-    private void HandleSegmentoroidSplit(int roomCount)
+    private void HandleSectoroidSplit(int roomCount)
     {
         AddTrauma(0.65f);
         TriggerHitStop(splitHitStopDuration);
