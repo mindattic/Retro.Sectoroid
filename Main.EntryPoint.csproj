@@ -1,0 +1,5 @@
+﻿<Project Sdk="Unity.EntryPoint.Sdk">
+    <PropertyGroup>
+        <SolutionGenerationPackages>Local</SolutionGenerationPackages>
+    </PropertyGroup>
+</Project>

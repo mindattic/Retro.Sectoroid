@@ -1,0 +1,71 @@
+# Sectoroid
+
+An original territory-carving arcade game made in Unity 7. You move a cursor along the claimed
+edges of the field and cut lines across open space. Closing a line claims every pocket that has
+no Wisp in it. Claim 75% of the field to clear the stage.
+
+All art and sound are made in code at start-up, with no imported assets: a 320x216 pixel
+framebuffer, a 5x7 bitmap font, square waves and LFSR noise.
+
+## Play
+
+| Key | Action |
+| --- | --- |
+| Arrows / WASD (or a gamepad stick) | Move along the edges, or steer a cut |
+| Hold Space or Z (pad A) | Fast cut: 48 cells/s, 10 points a cell |
+| Hold Shift or X (pad B) | Slow cut: 22 cells/s, 20 points a cell |
+| Enter | Start / confirm |
+| P / Esc | Pause (Q from the pause screen returns to the title) |
+| M | Sound on/off |
+| C | CRT scanlines on/off |
+| F | Fullscreen |
+
+- **Cutting.** Hold a cut key and push into open space. While you cut you only move with the key
+  held, and you can't cross your own line. Reach any claimed cell to close the cut.
+- **Claiming.** Every pocket left without a Wisp is claimed, along with your line. A slow cut
+  turns fast if you press the fast key, and the whole claim scores at the speed the cut ended in.
+- **Wisp.** A bouncing, colour-cycling ribbon that roams open space. If it touches your unfinished
+  line, or you while you cut, you lose a life. From stage 2 there are two. A cut that separates
+  them into different rooms pays 2,500 points per room.
+- **Crawlers.** These patrol the claimed edges, and contact costs a life. They get faster every
+  stage, and there are more of them from stage 3.
+- **Hunter Crawler** (magenta, from stage 3; two from stage 6). It chases you along the edges,
+  and when you cut it follows your line from where it began.
+- **Fuse.** Stop moving mid-cut for 0.45 s and a spark burns along your line towards you at
+  34 cells/s. It waits while you move again. If it reaches you, you lose a life.
+- **Stage clear.** Reach 75% to clear the stage. Every whole percent over 75 is worth
+  1,000 points.
+- You start with 3 lives. A death mid-cut erases the line and puts you back where the cut began.
+- The top five scores, with initials and the stage reached, are saved to
+  `%USERPROFILE%\AppData\LocalLow\MindAttic\Sectoroid\sectoroid_highscores.json`.
+
+## Build
+
+```powershell
+./build.ps1            # Unity 7000.0.0b1 batch build -> Build/Windows/Sectoroid.exe
+```
+
+`Build/Windows/Sectoroid.exe -shots <dir>` runs a scripted self-play and saves screenshots of the
+title, play, a cut, a capture, the Fuse, a death, a stage clear, stage 2's two Wisps, stage 3's
+Hunter, the last death, initials entry and game over. Then it quits. The self-test keeps its
+scores in `sectoroid_highscores_selftest.json`, so the real table is never touched.
+
+## Layout
+
+- `Assets/Scripts/SectoroidBoard.cs`: the field, the cursor, cutting, the flood-fill claim, the
+  Fuse and the score.
+- `Assets/Scripts/SectoroidRibbon.cs`: the Wisp (two bouncing ends and a fan of echoes).
+- `Assets/Scripts/SectoroidCrawler.cs`: edge-following Crawlers and Hunters (a breadth-first chase,
+  then pursuit along the cut).
+- `Assets/Scripts/SectoroidGameManager.cs`: the states (title with attract demo, play, death,
+  stage clear, pause, initials, game over), lives, stages, input, screen shake, hit-stop and the
+  self-test.
+- `Assets/Scripts/SectoroidArt.cs`, `SectoroidHud.cs`, `PixelCanvas.cs`: the framebuffer, the
+  cached claimed layer with its plasma fill, sprites, particles, the HUD and panels.
+- `Assets/Scripts/SectoroidSynthAudio.cs`: the synthesized one-shots, the cutting buzz and the
+  Fuse crackle.
+- `Assets/Scripts/SectoroidLeaderboard.cs`: the top five, saved as JSON.
+- `Assets/Scripts/SectoroidBot.cs`: the attract-mode and self-test player.
+- `Assets/Editor/BuildScript.cs`: the batch build entry point. It also creates the scene if it is
+  missing.
+- `docs/DESIGN.md`: the design notes and the draft code the game was built from.

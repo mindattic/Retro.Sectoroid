@@ -8,6 +8,11 @@ claims the side without an enemy. Claim 75% of the field to clear the stage.
 - **Crawlers**: wall-followers that patrol the claimed edges; from stage 3 Hunter Crawlers chase you along your line.
 - **Fuse**: burns along your line towards you if you stop mid-cut.
 
+**As built (MAT-T694):** the game in `Assets/Scripts` keeps these rules, numbers and class names. It draws
+everything into a CPU framebuffer instead of URP meshes, a UI Toolkit HUD and a CRT shader, so it needs no
+render-pipeline or UI assets. The board, Wisp and Crawlers are plain C# classes driven by
+`SectoroidGameManager`, not separate MonoBehaviours. See the README for the controls and the file map.
+
 What follows is the working conversation the code was drafted in, with every class and
 asset renamed to Sectoroid's own names.
 

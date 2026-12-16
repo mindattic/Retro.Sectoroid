@@ -41,6 +41,7 @@
 ExportedObj/
 .consulo/
 *.csproj
+!Main.EntryPoint.csproj
 *.unityproj
 *.sln
 *.slnx
