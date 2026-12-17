@@ -3,6 +3,8 @@ using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Sectoroid.EditorTools
 {
@@ -15,6 +17,7 @@ namespace Sectoroid.EditorTools
         [MenuItem("Sectoroid/Build Windows")]
         public static void BuildWindows()
         {
+            EnsurePipeline();
             EnsureScene();
             PlayerSettings.companyName = "MindAttic";
             PlayerSettings.productName = "Sectoroid";
@@ -35,6 +38,47 @@ namespace Sectoroid.EditorTools
             Debug.Log("[Sectoroid] build " + report.summary.result + " -> " + OutPath + " (" + report.summary.totalSize + " bytes)");
             if (Application.isBatchMode)
                 EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
+        const string PipelinePath = "Assets/Settings/SectoroidURP.asset";
+        const string RendererPath = "Assets/Settings/SectoroidURP_Renderer.asset";
+
+        /// <summary>
+        /// Unity 7 has no built-in render pipeline: with no pipeline asset assigned, cameras (and the IMGUI
+        /// overlay the game draws through) render nothing and the window stays black. Make a URP asset and
+        /// assign it to Graphics and every quality level.
+        /// </summary>
+        [MenuItem("Sectoroid/Ensure Render Pipeline")]
+        public static void EnsurePipeline()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelinePath);
+            if (asset == null)
+            {
+                Directory.CreateDirectory("Assets/Settings");
+                var data = ScriptableObject.CreateInstance<UniversalRendererData>();
+                AssetDatabase.CreateAsset(data, RendererPath);
+                asset = UniversalRenderPipelineAsset.Create(data);
+                AssetDatabase.CreateAsset(asset, PipelinePath);
+            }
+            GraphicsSettings.defaultRenderPipeline = asset;
+            int current = QualitySettings.GetQualityLevel();
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = asset;
+            }
+            QualitySettings.SetQualityLevel(current, false);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Sectoroid] render pipeline: " + PipelinePath);
+        }
+
+        /// <summary>Batch entry: assign the pipeline, then quit.</summary>
+        public static void EnsurePipelineAndExit()
+        {
+            EnsurePipeline();
+            EnsureScene();
+            AssetDatabase.SaveAssets();
+            if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
         static void EnsureScene()

@@ -678,6 +678,25 @@ namespace Sectoroid
                       " claimed=" + board.ClaimedPercentage.ToString("0.0") + "% lives=" + lives + " captures=" + captures);
         }
 
+        /// <summary>
+        /// Captures what actually reached the window (not the framebuffer texture) and logs how bright it is,
+        /// so a build that renders nothing fails the self-test instead of passing it.
+        /// </summary>
+        IEnumerator ScreenShot(string name)
+        {
+            yield return new WaitForEndOfFrame();
+            Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture();
+            Color32[] px = tex.GetPixels32();
+            double sum = 0;
+            for (int i = 0; i < px.Length; i += 7) sum += px[i].r + px[i].g + px[i].b;
+            double mean = sum / (px.Length / 7.0) / 3.0;
+            Directory.CreateDirectory(shotsDir);
+            File.WriteAllBytes(Path.Combine(shotsDir, name + ".png"), tex.EncodeToPNG());
+            Destroy(tex);
+            Debug.Log("[Sectoroid] screen " + name + " " + tex.width + "x" + tex.height + " mean brightness " + mean.ToString("0.0") +
+                      (mean < 3.0 ? "  SCREEN IS BLACK" : "  ok"));
+        }
+
         IEnumerator WaitFor(Func<bool> cond, float max)
         {
             float t0 = Time.realtimeSinceStartup;
@@ -689,12 +708,14 @@ namespace Sectoroid
             float started = Time.realtimeSinceStartup;
             yield return new WaitForSecondsRealtime(3f);
             Shot("01-title");
+            yield return ScreenShot("00-screen-title");
 
             StartGame();
             botPlays = true;
             keepAlive = true;
             yield return new WaitForSecondsRealtime(8f);
             Shot("02-play");
+            yield return ScreenShot("00-screen-play");
 
             yield return WaitFor(() => board.IsDrawing && board.Trail.Count > 8, 15f);
             Shot("03-cutting");
