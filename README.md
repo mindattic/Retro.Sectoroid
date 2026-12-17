@@ -42,8 +42,12 @@ framebuffer, a 5x7 bitmap font, square waves and LFSR noise.
 ## Build
 
 ```powershell
-./build.ps1            # Unity 7000.0.0b1 batch build -> Build/Windows/Sectoroid.exe
+.\run.ps1             # the MindAttic menu: 1 Release (build and deploy to R:\Apps\Retro.Sectoroid), 2 Run, 3 Quit
+.\run.ps1 -Redeploy -RunRelease   # build, deploy and play
+./build.ps1            # a quick local build -> Build/Windows/Sectoroid.exe
 ```
+
+`run.bat` opens the same menu on a double-click.
 
 `Build/Windows/Sectoroid.exe -shots <dir>` runs a scripted self-play and saves screenshots of the
 title, play, a cut, a capture, the Fuse, a death, a stage clear, stage 2's two Wisps, stage 3's
