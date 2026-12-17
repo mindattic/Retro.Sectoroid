@@ -1,0 +1,20 @@
+# Publishes this repo's brochure (.github/brochure.json) to GitHub Pages. Full documentation lives on
+# the MindAttic wiki. The generator and theme live once, in MindAttic.Agency; see HOUSE-LAW-14.
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/**', 'docs/**', 'assets/**', 'artifacts/**', 'screenshots/**', 'media/**']
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  docs:
+    uses: mindattic/MindAttic.Agency/.github/workflows/brochure-pages.yml@main

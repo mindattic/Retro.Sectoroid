@@ -23,7 +23,11 @@ _Nothing recorded yet._
 |---|---|---|---|---|---|
 | RS-T1 | 2026-12-16 | docs | closed | Start the permanent ticket log in the ticket database | — |
 | RS-T2 | 2026-12-16 | fix | closed | Sectoroid: one-shot sounds share one AudioSource, so a later sound resets the pitch of the slow-capture sound mid-play; play them from a small pool of sources | bughunt |
-| RS-T3 | 2026-12-16 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
-| RS-T4 | 2026-12-16 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
+| RS-T3 | 2026-12-16 | chore | wont-do | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| RS-T4 | 2026-12-16 | chore | wont-do | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
 | RS-T5 | 2026-12-16 | fix | closed | Sectoroid: a Wisp on the line no longer gets its pocket claimed, initials typing no longer fires M/C/F hotkeys, and Enter starts a game during the demo's death and stage-clear | bughunt |
-| RS-T6 | 2026-12-16 | feature | open | Intake works as one: wire its stories together and prove the feature's acceptance end to end | — |
+| RS-T6 | 2026-12-16 | feature | wont-do | Intake works as one: wire its stories together and prove the feature's acceptance end to end | its parts moved to RS-T8; Intake is a holding area, not a feature |
+| RS-T7 | 2026-12-17 | feature | open | Sectoroid's game itself: rules, enemies, states, art and sound, and fixes to them | — |
+| RS-T8 | 2026-12-17 | fix | closed | Gameplay and sound bugs found by the 2026-12-16 bughunt of Retro.Sectoroid | 6d607cb a78a74e |
+| RS-T9 | 2026-12-17 | docs | closed | Make Retro.Sectoroid public and publish its GitHub Pages brochure (HOUSE-LAW-14) with self-test screenshots | https://mindattic.github.io/Retro.Sectoroid/ |
+| RS-T10 | 2026-12-17 | feature | open | Sectoroid gameplay works as one: wire its features together and prove the epic's acceptance end to end | — |
