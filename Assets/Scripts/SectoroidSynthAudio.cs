@@ -13,7 +13,11 @@ namespace Sectoroid
     {
         const int Rate = 44100;
         const float MasterVolume = 0.32f;
-        readonly AudioSource oneShot;
+        const int OneShotVoices = 6;
+        // Each one-shot gets its own source: a source's pitch applies to everything it is playing,
+        // so a shared source would retune a sound still ringing when the next one starts.
+        readonly AudioSource[] oneShots = new AudioSource[OneShotVoices];
+        int nextVoice;
         readonly AudioSource drawLoop;
         readonly AudioSource fuseLoop;
         readonly Dictionary<Sfx, AudioClip> clips = new Dictionary<Sfx, AudioClip>();
@@ -31,7 +35,7 @@ namespace Sectoroid
 
         public SectoroidSynthAudio(GameObject host)
         {
-            oneShot = Source(host, false);
+            for (int i = 0; i < OneShotVoices; i++) oneShots[i] = Source(host, false);
             drawLoop = Source(host, true);
             fuseLoop = Source(host, true);
 
@@ -64,8 +68,17 @@ namespace Sectoroid
         public void Play(Sfx s, float pitch = 1f)
         {
             if (muted) return;
-            oneShot.pitch = pitch;
-            oneShot.PlayOneShot(clips[s], MasterVolume * 3f);
+            AudioSource voice = null;
+            for (int i = 0; i < OneShotVoices && voice == null; i++)
+            {
+                AudioSource v = oneShots[(nextVoice + i) % OneShotVoices];
+                if (!v.isPlaying) voice = v;
+            }
+            if (voice == null) voice = oneShots[nextVoice]; // all busy: cut off the oldest in rotation
+            nextVoice = (System.Array.IndexOf(oneShots, voice) + 1) % OneShotVoices;
+            voice.Stop();
+            voice.pitch = pitch;
+            voice.PlayOneShot(clips[s], MasterVolume * 3f);
         }
 
         /// <summary>Called every frame: keeps the carving buzz and the Fuse crackle in step with the board.</summary>
