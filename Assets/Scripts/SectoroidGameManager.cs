@@ -478,18 +478,20 @@ namespace Sectoroid
             bool confirm = Down(KeyCode.Return, KeyCode.KeypadEnter, KeyCode.JoystickButton7);
             bool pause = Down(KeyCode.Escape, KeyCode.P, KeyCode.JoystickButton7);
 
-            if (Down(KeyCode.M))
+            // Letters typed as initials must not also toggle sound, scanlines or fullscreen.
+            bool hotkeys = state != State.Initials;
+            if (hotkeys && Down(KeyCode.M))
             {
                 audioOut.Muted = !audioOut.Muted;
                 PlayerPrefs.SetInt("muted", audioOut.Muted ? 1 : 0);
                 callouts.Add(new SectoroidHud.Callout { Text = audioOut.Muted ? "SOUND OFF" : "SOUND ON", Color = SectoroidArt.White, Life = 1f, MaxLife = 1f, Y = 26 });
             }
-            if (Down(KeyCode.C))
+            if (hotkeys && Down(KeyCode.C))
             {
                 crt = !crt;
                 PlayerPrefs.SetInt("crt", crt ? 1 : 0);
             }
-            if (Down(KeyCode.F)) Screen.fullScreen = !Screen.fullScreen;
+            if (hotkeys && Down(KeyCode.F)) Screen.fullScreen = !Screen.fullScreen;
 
             switch (state)
             {
@@ -497,6 +499,15 @@ namespace Sectoroid
                     if (shotsDir != null) break;
                     if (confirm || Down(KeyCode.Space)) StartGame();
                     else if (Down(KeyCode.Escape)) Application.Quit();
+                    break;
+                case State.Dying:
+                case State.StageClear:
+                    // The attract demo still shows "PRESS ENTER TO START" while its bot dies or clears a stage.
+                    if (resumeState == State.Title && shotsDir == null && (confirm || Down(KeyCode.Space)))
+                    {
+                        hitStop = 0f;
+                        StartGame();
+                    }
                     break;
                 case State.Playing:
                     if (pause && !demo && shotsDir == null)

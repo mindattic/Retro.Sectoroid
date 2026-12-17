@@ -312,6 +312,8 @@ namespace Sectoroid
             foreach (SectoroidRibbon w in Wisps)
             {
                 Vector2Int h = w.HeadCell;
+                // A Wisp can sit on the unfinished line (during the respawn grace): its pocket is the one beside it.
+                if (!InBounds(h) || labels[h.y * Cols + h.x] < 0) h = NearestEmpty(h);
                 if (InBounds(h) && labels[h.y * Cols + h.x] >= 0) keep.Add(labels[h.y * Cols + h.x]);
             }
             if (keep.Count == 0 && pockets > 0)
