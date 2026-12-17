@@ -39,12 +39,28 @@ namespace Sectoroid
             if (a >= 1f) { Px[Idx(x, y)] = c; return; }
             int i = Idx(x, y);
             Color32 d = Px[i];
+            if (d.a == 255)
+            {
+                Px[i] = new Color32(
+                    (byte)(d.r + (c.r - d.r) * a),
+                    (byte)(d.g + (c.g - d.g) * a),
+                    (byte)(d.b + (c.b - d.b) * a),
+                    255);
+                return;
+            }
+            // Over a see-through pixel (the Modern overlay): composite properly so the 3D view shows through.
+            float da = d.a / 255f;
+            float k = (1f - a) * da;
+            float oa = a + k;
+            if (oa <= 0f) return;
             Px[i] = new Color32(
-                (byte)(d.r + (c.r - d.r) * a),
-                (byte)(d.g + (c.g - d.g) * a),
-                (byte)(d.b + (c.b - d.b) * a),
-                255);
+                (byte)((c.r * a + d.r * k) / oa),
+                (byte)((c.g * a + d.g * k) / oa),
+                (byte)((c.b * a + d.b * k) / oa),
+                (byte)(oa * 255f));
         }
+
+        public void Clear(Color32 c) => Array.Fill(Px, c);
 
         public void Add(int x, int y, int r, int g, int b)
         {
@@ -255,6 +271,8 @@ namespace Sectoroid
             Def(')', ".#...", "..#..", "...#.", "...#.", "...#.", "..#..", ".#...");
             Def('*', ".....", "#.#.#", ".###.", "#####", ".###.", "#.#.#", ".....");
             Def('_', ".....", ".....", ".....", ".....", ".....", ".....", "#####");
+            Def('[', ".###.", ".#...", ".#...", ".#...", ".#...", ".#...", ".###.");
+            Def(']', ".###.", "...#.", "...#.", "...#.", "...#.", "...#.", ".###.");
         }
 
         static void Def(char c, params string[] rows)

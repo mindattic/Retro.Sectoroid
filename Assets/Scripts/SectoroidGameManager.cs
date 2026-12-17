@@ -24,7 +24,12 @@ namespace Sectoroid
         const float SplitHitStop = 0.06f;
         const float RespawnGrace = 2f;
 
-        PixelCanvas cv;
+        PixelCanvas classicCv;      // the whole Classic picture
+        PixelCanvas overlayCv;      // Modern: only the HUD, callouts and panels, over the 3D view
+        PixelCanvas cv => modernOn ? overlayCv : classicCv;
+        SectoroidModern modern;
+        bool modernOn;
+        float frameDt;
         SectoroidArt art;
         SectoroidSynthAudio audioOut;
         SectoroidLeaderboard leaderboard;
@@ -92,7 +97,8 @@ namespace Sectoroid
                 Camera.main.gameObject.AddComponent<AudioListener>();
             }
 
-            cv = new PixelCanvas(SectoroidArt.W, SectoroidArt.H);
+            classicCv = new PixelCanvas(SectoroidArt.W, SectoroidArt.H);
+            overlayCv = new PixelCanvas(SectoroidArt.W, SectoroidArt.H);
             art = new SectoroidArt();
             audioOut = new SectoroidSynthAudio(gameObject) { Muted = PlayerPrefs.GetInt("muted", 0) == 1 };
             string[] args = Environment.GetCommandLineArgs();
@@ -108,6 +114,10 @@ namespace Sectoroid
             scanlines.SetPixels32(new[] { new Color32(0, 0, 0, 0), new Color32(0, 0, 0, 70) });
             scanlines.Apply(false);
 
+            modern = new SectoroidModern(Camera.main);
+            // The self-test's framebuffer shots are of the Classic picture; it shows Modern itself later.
+            SetMode(shotsDir == null && PlayerPrefs.GetInt("modern", 0) == 1, false);
+
             board = new SectoroidBoard();
             board.OnCapture += HandleCapture;
             board.OnSplit += HandleSplit;
@@ -120,6 +130,30 @@ namespace Sectoroid
         }
 
         // ---- state changes -------------------------------------------------------------------
+
+        /// <summary>Classic (the pixel framebuffer) or Modern (3D board, bloom, lasers, tilt); chosen on the title.</summary>
+        void SetMode(bool on, bool save)
+        {
+            modernOn = on;
+            modern.SetActive(on);
+            if (save && shotsDir == null)
+            {
+                PlayerPrefs.SetInt("modern", on ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
+        /// <summary>Left/Right (or Tab, or pad X) on the title picks the look; the attract demo behind switches at once.</summary>
+        void HandleModeKeys()
+        {
+            bool want = modernOn;
+            if (Down(KeyCode.LeftArrow, KeyCode.A)) want = false;
+            if (Down(KeyCode.RightArrow, KeyCode.D)) want = true;
+            if (Down(KeyCode.JoystickButton2, KeyCode.Tab)) want = !modernOn;
+            if (want == modernOn) return;
+            SetMode(want, true);
+            audioOut.Play(Sfx.Blip);
+        }
 
         void SetupStage(int s, bool resetScore)
         {
@@ -332,6 +366,7 @@ namespace Sectoroid
         void Update()
         {
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            frameDt = dt;
             time += dt;
             stateTime += dt;
             HandleInput();
@@ -497,13 +532,16 @@ namespace Sectoroid
             {
                 case State.Title:
                     if (shotsDir != null) break;
+                    HandleModeKeys();
                     if (confirm || Down(KeyCode.Space)) StartGame();
                     else if (Down(KeyCode.Escape)) Application.Quit();
                     break;
                 case State.Dying:
                 case State.StageClear:
                     // The attract demo still shows "PRESS ENTER TO START" while its bot dies or clears a stage.
-                    if (resumeState == State.Title && shotsDir == null && (confirm || Down(KeyCode.Space)))
+                    if (resumeState != State.Title || shotsDir != null) break;
+                    HandleModeKeys();
+                    if (confirm || Down(KeyCode.Space))
                     {
                         hitStop = 0f;
                         StartGame();
@@ -561,13 +599,21 @@ namespace Sectoroid
 
         void Render()
         {
-            art.DrawField(cv, board, stage, time);
-            art.DrawCut(cv, board, time);
-            foreach (SectoroidRibbon w in board.Wisps) art.DrawWisp(cv, w);
-            foreach (SectoroidCrawler c in crawlers) art.DrawCrawler(cv, c);
             bool blink = (invuln > 0f && Mathf.Repeat(time * 12f, 1f) < 0.4f) || state == State.Dying && stateTime > 0.1f;
-            art.DrawCursor(cv, board, time, blink);
-            art.DrawParticles(cv);
+            if (modernOn)
+            {
+                overlayCv.Clear(new Color32(0, 0, 0, 0));
+                modern.Render(board, crawlers, art, stage, time, frameDt, trauma, blink);
+            }
+            else
+            {
+                art.DrawField(cv, board, stage, time);
+                art.DrawCut(cv, board, time);
+                foreach (SectoroidRibbon w in board.Wisps) art.DrawWisp(cv, w);
+                foreach (SectoroidCrawler c in crawlers) art.DrawCrawler(cv, c);
+                art.DrawCursor(cv, board, time, blink);
+                art.DrawParticles(cv);
+            }
 
             if (flash > 0f) cv.RectBlend(0, SectoroidArt.FieldY, SectoroidArt.W, SectoroidArt.H - SectoroidArt.FieldY, flashColor, flash * 0.5f);
 
@@ -616,7 +662,8 @@ namespace Sectoroid
             SectoroidHud.Title(cv, 30, time);
             cv.TextCentered("CUT THE FIELD. CLAIM 75%. DON'T GET TOUCHED.", cx, 64, SectoroidArt.White);
 
-            if (Mathf.Repeat(time, 1f) < 0.65f) cv.TextCentered("PRESS ENTER TO START", cx, 80, SectoroidArt.Yellow);
+            if (Mathf.Repeat(time, 1f) < 0.65f) cv.TextCentered("PRESS ENTER TO START", cx, 78, SectoroidArt.Yellow);
+            DrawModeChoice(cx, 89);
 
             bool showScores = leaderboard.Entries.Count > 0 && Mathf.Repeat(time, 14f) >= 7f;
             if (showScores)
@@ -625,14 +672,24 @@ namespace Sectoroid
             }
             else
             {
-                cv.TextCentered("ARROWS / WASD  MOVE ALONG THE EDGES", cx, 98, SectoroidArt.Grey);
-                cv.TextCentered("HOLD SPACE OR Z  FAST CUT  10 PTS", cx, 108, SectoroidArt.Cyan);
-                cv.TextCentered("HOLD SHIFT OR X  SLOW CUT  20 PTS", cx, 118, SectoroidArt.Orange);
-                cv.TextCentered("STOP MID-CUT AND THE FUSE BURNS", cx, 128, SectoroidArt.Red);
-                cv.TextCentered("SPLIT THE WISPS FOR A BONUS", cx, 138, SectoroidArt.Yellow);
-                cv.TextCentered("P PAUSE  M SOUND  C SCANLINES  F FULL", cx, 152, SectoroidArt.Dim);
+                cv.TextCentered("ARROWS / WASD  MOVE ALONG THE EDGES", cx, 102, SectoroidArt.Grey);
+                cv.TextCentered("HOLD SPACE OR Z  FAST CUT  10 PTS", cx, 112, SectoroidArt.Cyan);
+                cv.TextCentered("HOLD SHIFT OR X  SLOW CUT  20 PTS", cx, 122, SectoroidArt.Orange);
+                cv.TextCentered("STOP MID-CUT AND THE FUSE BURNS", cx, 132, SectoroidArt.Red);
+                cv.TextCentered("SPLIT THE WISPS FOR A BONUS", cx, 142, SectoroidArt.Yellow);
+                cv.TextCentered("P PAUSE  M SOUND  C SCANLINES  F FULL", cx, 156, SectoroidArt.Dim);
             }
             cv.TextCentered("MINDATTIC 2026", cx, 200, SectoroidArt.Dim);
+        }
+
+        /// <summary>The look picker: the chosen one bracketed and lit, the other dim.</summary>
+        void DrawModeChoice(int cx, int y)
+        {
+            bool lit = Mathf.Repeat(time * 2f, 1f) < 0.7f;
+            cv.TextCentered(modernOn ? " CLASSIC " : "[CLASSIC]", cx - 34, y, modernOn ? SectoroidArt.Dim : SectoroidArt.White);
+            cv.TextCentered(modernOn ? "[MODERN]" : " MODERN ", cx + 34, y, modernOn ? (lit ? SectoroidArt.Magenta : SectoroidArt.Cyan) : SectoroidArt.Dim);
+            cv.Text("<", cx - 84, y, SectoroidArt.Grey);
+            cv.Text(">", cx + 80, y, SectoroidArt.Grey);
         }
 
         void DrawInitials()
@@ -666,7 +723,7 @@ namespace Sectoroid
 
         void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint || cv == null) return;
+            if (Event.current.type != EventType.Repaint || classicCv == null) return;
             float scale = Mathf.Min(Screen.width / (float)SectoroidArt.W, Screen.height / (float)SectoroidArt.H);
             if (scale >= 1f) scale = Mathf.Floor(scale * 4f) / 4f;
             float w = SectoroidArt.W * scale, h = SectoroidArt.H * scale;
@@ -675,8 +732,8 @@ namespace Sectoroid
             float ox = (Mathf.PerlinNoise(time * 32f, 0f) - 0.5f) * 2f * shake * 4f * scale;
             float oy = (Mathf.PerlinNoise(0f, time * 32f) - 0.5f) * 2f * shake * 4f * scale;
             var r = new Rect((Screen.width - w) / 2f + ox, (Screen.height - h) / 2f + oy, w, h);
-            GUI.DrawTexture(r, cv.Tex, ScaleMode.StretchToFill, false);
-            if (crt && scale >= 2f) GUI.DrawTextureWithTexCoords(r, scanlines, new Rect(0f, 0f, 1f, SectoroidArt.H));
+            GUI.DrawTexture(r, cv.Tex, ScaleMode.StretchToFill, modernOn);
+            if (crt && scale >= 2f && !modernOn) GUI.DrawTextureWithTexCoords(r, scanlines, new Rect(0f, 0f, 1f, SectoroidArt.H));
         }
 
         // ---- self-test screenshots (-shots <dir>) -----------------------------------------------
@@ -779,6 +836,26 @@ namespace Sectoroid
                 yield return new WaitForSecondsRealtime(1.2f);
             }
             Shot("12-gameover");
+
+            // Modern: the title, then the bot cutting with the board tilting under bloom.
+            SetMode(true, false);
+            ToTitle();
+            yield return new WaitForSecondsRealtime(2.5f);
+            yield return ScreenShot("13-modern-title");
+            StartGame();
+            botPlays = true;
+            keepAlive = true;
+            yield return WaitFor(() => board.IsDrawing && board.Trail.Count > 10, 20f);
+            yield return ScreenShot("14-modern-cut");
+            int beforeModern = captures;
+            yield return WaitFor(() => captures > beforeModern, 15f);
+            yield return new WaitForSecondsRealtime(0.15f);
+            yield return ScreenShot("15-modern-capture");
+            yield return WaitFor(() => state == State.Playing && !board.IsDrawing, 10f);
+            board.DebugClaimAwayFromWisps(26f);
+            yield return WaitFor(() => state == State.StageClear, 40f);
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return ScreenShot("16-modern-stage-clear");
             Debug.Log("[Sectoroid] self-test done in " + (Time.realtimeSinceStartup - started).ToString("0.0") + "s");
             Application.Quit();
         }

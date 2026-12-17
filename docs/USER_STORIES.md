@@ -31,3 +31,4 @@ _Nothing recorded yet._
 | RS-T8 | 2026-12-17 | fix | closed | Gameplay and sound bugs found by the 2026-12-16 bughunt of Retro.Sectoroid | 6d607cb a78a74e |
 | RS-T9 | 2026-12-17 | docs | closed | Make Retro.Sectoroid public and publish its GitHub Pages brochure (HOUSE-LAW-14) with self-test screenshots | https://mindattic.github.io/Retro.Sectoroid/ |
 | RS-T10 | 2026-12-17 | feature | open | Sectoroid gameplay works as one: wire its features together and prove the epic's acceptance end to end | — |
+| RS-T11 | 2026-12-17 | feature | closed | Sectoroid: a Modern visual mode chosen on the title screen - 3D board under URP bloom, laser lines, and a labyrinth-style tilt that grows as the cursor nears an edge; Classic stays the pixel version | self-test -shots 13-16 modern screens |

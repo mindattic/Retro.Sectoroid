@@ -3,34 +3,83 @@
   "name": "Sectoroid",
   "kind": "game",
   "tagline": "Cut the field. Claim 75%. Don't get touched.",
-  "summary": "Sectoroid is an original territory-carving arcade game made in Unity 7: ride the claimed edges, slice lines across open space, and wall off the field while a Wisp roams, Crawlers patrol and a Fuse burns down your line.",
+  "summary": "Sectoroid is an original territory-carving arcade game made in Unity 7: ride the claimed edges, slice lines across open space, and wall off the field while a Wisp roams, Crawlers patrol and a Fuse burns down your line. Play it as crisp pixel art or as a tilting 3D board of bloom and lasers.",
   "pitchTitle": "A knife, a field and something that wants your line",
   "pitch": [
     "You steer a cursor along the claimed edges of a 160 by 100 field. Hold a cut key and push into open space to draw a line; reach claimed ground again and every pocket left without a Wisp in it becomes yours. Claim 75% of the field to clear the stage.",
     "Every cut is a gamble. The Wisp, a colour-cycling ribbon with two independently bouncing ends, kills you if it touches your unfinished line. Crawlers walk the edges you walk. Stop mid-cut for under half a second and a Fuse lights at the start of your line and burns towards you.",
-    "Everything you see and hear is made in code at start-up, with no imported assets: a 320 by 216 pixel framebuffer, a 5 by 7 bitmap font, square waves and LFSR noise."
+    "Pick your look on the title screen. **Classic** is a 320 by 216 pixel framebuffer with a 5 by 7 bitmap font and optional CRT scanlines. **Modern** puts the same game on a 3D board under bloom: glowing edges, a laser for every cut, and a board that tilts like a marble labyrinth as you near its edge. Either way, every image and sound is made in code at start-up, with no imported assets."
   ],
   "audience": [
-    { "title": "Arcade players", "text": "Short, tense runs with a top-five table, initials entry and stages that keep adding threats." },
-    { "title": "Score chasers", "text": "Slow cuts pay double, splitting the Wisps pays per room, and every whole percent over 75 is a bonus." },
-    { "title": "Unity developers", "text": "A complete small game in about 2,800 lines of C#, with procedural art and sound and a scripted self-play you can read end to end." }
+    {
+      "title": "Arcade players",
+      "text": "Short, tense runs with a top-five table, initials entry and stages that keep adding threats."
+    },
+    {
+      "title": "Score chasers",
+      "text": "Slow cuts pay double, splitting the Wisps pays per room, and every whole percent over 75 is a bonus."
+    },
+    {
+      "title": "Unity developers",
+      "text": "A complete small game in about 2,800 lines of C#, with procedural art and sound and a scripted self-play you can read end to end."
+    }
   ],
   "features": [
-    { "title": "Fast cut or slow cut", "text": "Hold Space or Z for a fast cut at 48 cells a second and 10 points a cell, or Shift or X for a slow cut at 22 cells a second and 20 points a cell. A slow cut turns fast if you press the fast key, and the whole claim scores at the speed it ended in." },
-    { "title": "The Wisp", "text": "A bouncing ribbon that roams open space and kills on contact with your unfinished line. From stage 2 there are two, and a cut that walls them into different rooms pays **2,500 points per room**." },
-    { "title": "Crawlers and Hunters", "text": "Crawlers patrol the claimed edges and speed up every stage. From stage 3 a magenta Hunter chases you along the edges and follows your line from where it began; from stage 6 there are two." },
-    { "title": "The Fuse", "text": "Stall mid-cut for 0.45 s and a spark burns along your line at 34 cells a second. It waits while you move again. If it reaches you, you lose a life." },
-    { "title": "Claim and clear", "text": "A flood fill claims every pocket with no Wisp in it. Reach 75% to clear the stage; every whole percent past it is worth 1,000 points." },
-    { "title": "Code-made art and sound", "text": "A pixel framebuffer with a plasma-filled claimed layer, particles, screen shake, hit-stop and optional CRT scanlines, plus synthesized one-shots, a carving buzz and a Fuse crackle." },
-    { "title": "Top five and attract demo", "text": "The best five runs are saved with initials and the stage reached, and a bot plays the title screen's attract demo." },
-    { "title": "Keyboard or gamepad", "text": "Arrows or WASD, or a gamepad stick, with A and B for the two cuts. P pauses, M mutes, C toggles scanlines, F goes fullscreen." }
+    {
+      "title": "Classic or Modern",
+      "text": "Choose on the title screen. Modern draws the field as a 3D board under URP bloom, turns your cut into a humming laser and the Wisps, Crawlers and cursor into lines of light, and tilts the board like a marble labyrinth: up to 15 degrees with the cursor on an edge, with a roll in the corners."
+    },
+    {
+      "title": "Fast cut or slow cut",
+      "text": "Hold Space or Z for a fast cut at 48 cells a second and 10 points a cell, or Shift or X for a slow cut at 22 cells a second and 20 points a cell. A slow cut turns fast if you press the fast key, and the whole claim scores at the speed it ended in."
+    },
+    {
+      "title": "The Wisp",
+      "text": "A bouncing ribbon that roams open space and kills on contact with your unfinished line. From stage 2 there are two, and a cut that walls them into different rooms pays **2,500 points per room**."
+    },
+    {
+      "title": "Crawlers and Hunters",
+      "text": "Crawlers patrol the claimed edges and speed up every stage. From stage 3 a magenta Hunter chases you along the edges and follows your line from where it began; from stage 6 there are two."
+    },
+    {
+      "title": "The Fuse",
+      "text": "Stall mid-cut for 0.45 s and a spark burns along your line at 34 cells a second. It waits while you move again. If it reaches you, you lose a life."
+    },
+    {
+      "title": "Claim and clear",
+      "text": "A flood fill claims every pocket with no Wisp in it. Reach 75% to clear the stage; every whole percent past it is worth 1,000 points."
+    },
+    {
+      "title": "Code-made art and sound",
+      "text": "Classic is a pixel framebuffer with a plasma-filled claimed layer and optional CRT scanlines; Modern is an HDR field texture and laser lines under bloom. Both share the particles, screen shake and hit-stop, and synthesized one-shots, a carving buzz and a Fuse crackle."
+    },
+    {
+      "title": "Top five and attract demo",
+      "text": "The best five runs are saved with initials and the stage reached, and a bot plays the title screen's attract demo."
+    },
+    {
+      "title": "Keyboard or gamepad",
+      "text": "Arrows or WASD, or a gamepad stick, with A and B for the two cuts. Left and Right on the title pick the look; P pauses, M mutes, C toggles scanlines, F goes fullscreen."
+    }
   ],
   "stepsTitle": "How a run goes",
   "steps": [
-    { "title": "Ride the edge", "text": "Move along the claimed border while you pick a gap away from the Wisp and the Crawlers." },
-    { "title": "Cut", "text": "Hold a cut key and push into open space. While cutting you only move with the key held, and you can't cross your own line." },
-    { "title": "Close it", "text": "Reach any claimed cell. Every pocket without a Wisp is claimed along with your line." },
-    { "title": "Clear the stage", "text": "Hit 75%, bank the bonus, and face the next stage's faster, larger pack." }
+    {
+      "title": "Ride the edge",
+      "text": "Move along the claimed border while you pick a gap away from the Wisp and the Crawlers."
+    },
+    {
+      "title": "Cut",
+      "text": "Hold a cut key and push into open space. While cutting you only move with the key held, and you can't cross your own line."
+    },
+    {
+      "title": "Close it",
+      "text": "Reach any claimed cell. Every pocket without a Wisp is claimed along with your line."
+    },
+    {
+      "title": "Clear the stage",
+      "text": "Hit 75%, bank the bonus, and face the next stage's faster, larger pack."
+    }
   ],
   "quickstart": {
     "title": "Build it yourself",
@@ -39,17 +88,57 @@
     "code": "git clone https://github.com/mindattic/Retro.Sectoroid.git\ncd Retro.Sectoroid\n./build.ps1\n./Build/Windows/Sectoroid.exe"
   },
   "screenshots": [
-    { "src": "screenshots/play.png", "caption": "A slow cut heads across open space while the Wisp roams above.", "alt": "Sectoroid gameplay: an orange slow-cut line crossing the dark field below a colour-cycling Wisp, with a blue claimed block and two Crawlers." },
-    { "src": "screenshots/title.png", "caption": "The title screen, over the attract demo.", "alt": "Sectoroid title screen with rainbow lettering and the controls listed." },
-    { "src": "screenshots/capture.png", "caption": "A capture: 27% of the field claimed in one cut.", "alt": "Sparks rising from a large newly claimed orange area with +83360 and 27% floating above it." },
-    { "src": "screenshots/fuse.png", "caption": "Stall mid-cut and the Fuse lights.", "alt": "The FUSE warning in red at the top of the field during a cut." },
-    { "src": "screenshots/stage-clear.png", "caption": "Stage clear at 91.2%, with a 16,000 point bonus.", "alt": "A stage clear panel reading claimed 91.2%, bonus +16000, score 114310." }
+    {
+      "src": "screenshots/modern.png",
+      "caption": "Modern: a capture lights up as the board tilts towards the cursor.",
+      "alt": "Sectoroid in Modern mode: a tilted 3D board with glowing blue edges, a colour-cycling Wisp of light and sparks over a freshly claimed corner."
+    },
+    {
+      "src": "screenshots/play.png",
+      "caption": "Classic: a slow cut heads across open space while the Wisp roams above.",
+      "alt": "Sectoroid gameplay: an orange slow-cut line crossing the dark field below a colour-cycling Wisp, with a blue claimed block and two Crawlers."
+    },
+    {
+      "src": "screenshots/modern-tilt.png",
+      "caption": "Modern: with the cursor on the bottom edge, the board dips towards it.",
+      "alt": "Sectoroid in Modern mode: the board drawn as a trapezoid, tipped away at the bottom where an orange laser cut begins."
+    },
+    {
+      "src": "screenshots/title.png",
+      "caption": "The title screen, over the attract demo.",
+      "alt": "Sectoroid title screen with rainbow lettering and the controls listed."
+    },
+    {
+      "src": "screenshots/capture.png",
+      "caption": "A capture: 27% of the field claimed in one cut.",
+      "alt": "Sparks rising from a large newly claimed orange area with +83360 and 27% floating above it."
+    },
+    {
+      "src": "screenshots/fuse.png",
+      "caption": "Stall mid-cut and the Fuse lights.",
+      "alt": "The FUSE warning in red at the top of the field during a cut."
+    },
+    {
+      "src": "screenshots/stage-clear.png",
+      "caption": "Stage clear at 91.2%, with a 16,000 point bonus.",
+      "alt": "A stage clear panel reading claimed 91.2%, bonus +16000, score 114310."
+    }
   ],
-  "stack": ["Unity 7", "C#", "URP", "Windows"],
+  "stack": [
+    "Unity 7",
+    "C#",
+    "URP",
+    "Bloom",
+    "Windows"
+  ],
   "ecosystem": {
     "text": "Sectoroid is one of MindAttic's Retro games: small, original arcade games built in Unity 7 with art and sound made entirely in code, each with a standard launcher and a scripted self-play that screenshots every state.",
     "related": [
-      { "name": "Retro.FireRescue", "text": "A retro catch-and-bounce arcade game", "url": "https://github.com/mindattic/Retro.FireRescue" }
+      {
+        "name": "Retro.FireRescue",
+        "text": "A retro catch-and-bounce arcade game",
+        "url": "https://github.com/mindattic/Retro.FireRescue"
+      }
     ]
   },
   "status": {

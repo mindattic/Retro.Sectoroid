@@ -42,6 +42,7 @@ namespace Sectoroid.EditorTools
 
         const string PipelinePath = "Assets/Settings/SectoroidURP.asset";
         const string RendererPath = "Assets/Settings/SectoroidURP_Renderer.asset";
+        const string PostProcessDataPath = "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset";
 
         /// <summary>
         /// Unity 7 has no built-in render pipeline: with no pipeline asset assigned, cameras (and the IMGUI
@@ -59,6 +60,14 @@ namespace Sectoroid.EditorTools
                 AssetDatabase.CreateAsset(data, RendererPath);
                 asset = UniversalRenderPipelineAsset.Create(data);
                 AssetDatabase.CreateAsset(asset, PipelinePath);
+            }
+            // Without post-process data URP turns post-processing off, and Modern mode's bloom never runs.
+            var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(RendererPath);
+            if (renderer != null && renderer.postProcessData == null)
+            {
+                renderer.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(PostProcessDataPath);
+                if (renderer.postProcessData == null) Debug.LogError("[Sectoroid] URP PostProcessData not found at " + PostProcessDataPath);
+                EditorUtility.SetDirty(renderer);
             }
             GraphicsSettings.defaultRenderPipeline = asset;
             int current = QualitySettings.GetQualityLevel();
