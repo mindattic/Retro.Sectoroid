@@ -65,7 +65,7 @@ namespace Sectoroid
         Texture2D scanlines;
         string shotsDir;
         bool keepAlive; // self-test: deaths don't end the run until the last scene
-        bool tour;      // --tour: the bot plays real games for filming, looping, and any key quits
+        bool tour;      // --tour: the bot plays real games for filming, looping, and Esc quits
         float tourClock;
         const float TourTitleSeconds = 6f;
         const float TourGameSeconds = 150f;
@@ -481,13 +481,13 @@ namespace Sectoroid
         /// <summary>
         /// --tour: the title and its attract demo for a few seconds, then a real game (sound, callouts,
         /// stages) with the bot on the controls, the look flipping between Classic and Modern at each
-        /// stage and each game; game over goes back to the title without initials. Any key or pad button quits.
+        /// stage and each game; game over goes back to the title without initials. Esc, or the pad's Back or Start, quits.
         /// </summary>
         void TourUpdate(float dt)
         {
-            bool mouse = Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1) || Input.GetMouseButtonDown(2);
-            if (Input.anyKeyDown && !mouse)
+            if (Down(KeyCode.Escape, KeyCode.JoystickButton6, KeyCode.JoystickButton7))
             {
+                Debug.Log("[Sectoroid] tour stopped by a key press");
                 Application.Quit();
                 return;
             }
