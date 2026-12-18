@@ -65,6 +65,10 @@ namespace Sectoroid
         Texture2D scanlines;
         string shotsDir;
         bool keepAlive; // self-test: deaths don't end the run until the last scene
+        bool tour;      // --tour: the bot plays real games for filming, looping, and any key quits
+        float tourClock;
+        const float TourTitleSeconds = 6f;
+        const float TourGameSeconds = 150f;
 
         // Initials entry
         readonly char[] initials = { 'A', 'A', 'A' };
@@ -105,6 +109,7 @@ namespace Sectoroid
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == "-shots") shotsDir = args[i + 1];
+            tour = shotsDir == null && Array.IndexOf(args, "--tour") >= 0;
             leaderboard = new SectoroidLeaderboard(shotsDir != null ? "sectoroid_highscores_selftest.json" : "sectoroid_highscores.json");
             bot = new SectoroidBot(Environment.TickCount);
             crt = PlayerPrefs.GetInt("crt", 1) == 1;
@@ -117,7 +122,7 @@ namespace Sectoroid
 
             modern = new SectoroidModern(Camera.main);
             // The self-test's framebuffer shots are of the Classic picture; it shows Modern itself later.
-            SetMode(shotsDir == null && PlayerPrefs.GetInt("modern", 0) == 1, false);
+            SetMode(shotsDir == null && (tour || PlayerPrefs.GetInt("modern", 0) == 1), false);
 
             board = new SectoroidBoard();
             board.OnCapture += HandleCapture;
@@ -152,7 +157,7 @@ namespace Sectoroid
             if (Down(KeyCode.RightArrow, KeyCode.D) || PadPressed(Vector2Int.right)) want = true;
             if (Down(KeyCode.JoystickButton2, KeyCode.Tab)) want = !modernOn;
             if (want == modernOn) return;
-            SetMode(want, true);
+            SetMode(want, !tour);
             audioOut.Play(Sfx.Blip);
         }
 
@@ -201,6 +206,7 @@ namespace Sectoroid
             stateTime = 0f;
             demo = true;
             botPlays = true;
+            tourClock = 0f;
             lives = StartingLives;
             callouts.Clear();
             audioOut.Silence();
@@ -210,7 +216,8 @@ namespace Sectoroid
         void StartGame()
         {
             demo = false;
-            botPlays = false;
+            botPlays = tour;
+            tourClock = 0f;
             lives = StartingLives;
             captures = 0;
             callouts.Clear();
@@ -227,12 +234,17 @@ namespace Sectoroid
             SetupStage(stage + 1, false);
             state = demo ? State.Title : State.Playing;
             stateTime = 0f;
+            if (tour) SetMode(!modernOn, false);
             if (!demo)
             {
                 audioOut.Play(Sfx.Start);
                 string extra = stage == 2 ? "TWO WISPS!" : stage == 3 ? "HUNTER CRAWLER!" : stage == 6 ? "TWO HUNTERS!" : "";
                 Callout("STAGE " + stage, SectoroidArt.White, 1.6f, 90, 2);
-                if (extra.Length > 0) Callout(extra, SectoroidArt.Magenta, 1.8f, 112);
+                if (extra.Length > 0)
+                {
+                    Callout(extra, SectoroidArt.Magenta, 1.8f, 112);
+                    audioOut.Play(Sfx.Warning);
+                }
             }
         }
 
@@ -241,7 +253,7 @@ namespace Sectoroid
             audioOut.Silence();
             audioOut.Play(Sfx.GameOver);
             stateTime = 0f;
-            if (leaderboard.Qualifies(board.Score))
+            if (!tour && leaderboard.Qualifies(board.Score))
             {
                 state = State.Initials;
                 initialPos = 0;
@@ -359,7 +371,11 @@ namespace Sectoroid
             invuln = RespawnGrace;
             state = resumeState;
             stateTime = 0f;
-            if (state == State.Playing) Callout(lives == 1 ? "LAST LIFE!" : lives + " LIVES LEFT", SectoroidArt.Yellow, 1.3f, 100);
+            if (state == State.Playing)
+            {
+                Callout(lives == 1 ? "LAST LIFE!" : lives + " LIVES LEFT", SectoroidArt.Yellow, 1.3f, 100);
+                audioOut.Play(lives == 1 ? Sfx.Warning : Sfx.Respawn);
+            }
         }
 
         // ---- loop -----------------------------------------------------------------------------
@@ -370,7 +386,8 @@ namespace Sectoroid
             frameDt = dt;
             time += dt;
             stateTime += dt;
-            HandleInput();
+            if (tour) TourUpdate(dt);
+            else HandleInput();
 
             if (hitStop > 0f) hitStop -= dt;
             else Tick(dt);
@@ -409,7 +426,11 @@ namespace Sectoroid
                     }
                     break;
                 case State.GameOver:
-                    if (stateTime > 15f) ToTitle();
+                    if (stateTime > (tour ? 5f : 15f))
+                    {
+                        if (tour) SetMode(!modernOn, false);
+                        ToTitle();
+                    }
                     break;
             }
         }
@@ -455,6 +476,32 @@ namespace Sectoroid
                 if (w.HitsCut(board)) { Die("WISP"); return; }
             foreach (SectoroidCrawler c in crawlers)
                 if (c.Touches(board.Player)) { Die(c.IsHunter ? "HUNTER" : "CRAWLER"); return; }
+        }
+
+        /// <summary>
+        /// --tour: the title and its attract demo for a few seconds, then a real game (sound, callouts,
+        /// stages) with the bot on the controls, the look flipping between Classic and Modern at each
+        /// stage and each game; game over goes back to the title without initials. Any key or pad button quits.
+        /// </summary>
+        void TourUpdate(float dt)
+        {
+            bool mouse = Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1) || Input.GetMouseButtonDown(2);
+            if (Input.anyKeyDown && !mouse)
+            {
+                Application.Quit();
+                return;
+            }
+            tourClock += dt;
+            if (demo && tourClock > TourTitleSeconds && (state == State.Title || state == State.Dying || state == State.StageClear))
+            {
+                hitStop = 0f;
+                StartGame();
+            }
+            else if (!demo && state == State.Playing && tourClock > TourGameSeconds)
+            {
+                lives = 0;
+                EndGame();
+            }
         }
 
         // ---- input ----------------------------------------------------------------------------
@@ -549,13 +596,19 @@ namespace Sectoroid
                 audioOut.Muted = !audioOut.Muted;
                 PlayerPrefs.SetInt("muted", audioOut.Muted ? 1 : 0);
                 callouts.Add(new SectoroidHud.Callout { Text = audioOut.Muted ? "SOUND OFF" : "SOUND ON", Color = SectoroidArt.White, Life = 1f, MaxLife = 1f, Y = 26 });
+                audioOut.Play(Sfx.Blip);
             }
             if (hotkeys && Down(KeyCode.C))
             {
                 crt = !crt;
                 PlayerPrefs.SetInt("crt", crt ? 1 : 0);
+                audioOut.Play(Sfx.Blip);
             }
-            if (hotkeys && Down(KeyCode.F)) Screen.fullScreen = !Screen.fullScreen;
+            if (hotkeys && Down(KeyCode.F))
+            {
+                Screen.fullScreen = !Screen.fullScreen;
+                audioOut.Play(Sfx.Blip);
+            }
 
             switch (state)
             {
@@ -586,7 +639,11 @@ namespace Sectoroid
                     break;
                 case State.Paused:
                     if (pause || confirm) { state = State.Playing; audioOut.Play(Sfx.Pause); }
-                    else if (Down(KeyCode.Q, KeyCode.JoystickButton6)) ToTitle();
+                    else if (Down(KeyCode.Q, KeyCode.JoystickButton6))
+                    {
+                        ToTitle();
+                        audioOut.Play(Sfx.Back);
+                    }
                     break;
                 case State.Initials:
                     if (shotsDir != null || stateTime < 0.6f) break;
@@ -595,7 +652,11 @@ namespace Sectoroid
                 case State.GameOver:
                     if (shotsDir != null || stateTime < 1.0f) break;
                     if (Down(KeyCode.R)) StartGame();
-                    else if (confirm || Down(KeyCode.Space, KeyCode.Escape, KeyCode.JoystickButton0)) ToTitle();
+                    else if (confirm || Down(KeyCode.Space, KeyCode.Escape, KeyCode.JoystickButton0))
+                    {
+                        ToTitle();
+                        audioOut.Play(Sfx.Back);
+                    }
                     break;
             }
         }
@@ -611,15 +672,19 @@ namespace Sectoroid
                     audioOut.Play(Sfx.Blip);
                     if (initialPos < 2) initialPos++;
                 }
-                else if (ch == '\b' && initialPos > 0) initialPos--;
+                else if (ch == '\b' && initialPos > 0)
+                {
+                    initialPos--;
+                    audioOut.Play(Sfx.Cursor);
+                }
             }
             if (Down(KeyCode.UpArrow) || PadPressed(Vector2Int.down)) { initials[initialPos] = initials[initialPos] == 'Z' ? 'A' : (char)(initials[initialPos] + 1); audioOut.Play(Sfx.Blip); }
             if (Down(KeyCode.DownArrow) || PadPressed(Vector2Int.up)) { initials[initialPos] = initials[initialPos] == 'A' ? 'Z' : (char)(initials[initialPos] - 1); audioOut.Play(Sfx.Blip); }
-            if ((Down(KeyCode.LeftArrow) || PadPressed(Vector2Int.left)) && initialPos > 0) initialPos--;
-            if ((Down(KeyCode.RightArrow) || PadPressed(Vector2Int.right)) && initialPos < 2) initialPos++;
+            if ((Down(KeyCode.LeftArrow) || PadPressed(Vector2Int.left)) && initialPos > 0) { initialPos--; audioOut.Play(Sfx.Cursor); }
+            if ((Down(KeyCode.RightArrow) || PadPressed(Vector2Int.right)) && initialPos < 2) { initialPos++; audioOut.Play(Sfx.Cursor); }
             if (confirm || Down(KeyCode.JoystickButton0))
             {
-                if (initialPos < 2) initialPos++;
+                if (initialPos < 2) { initialPos++; audioOut.Play(Sfx.Cursor); }
                 else SubmitInitials();
             }
         }

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Sectoroid
 {
-    public enum Sfx { Blip, CutStart, Capture, BigCapture, Split, Death, StageClear, GameOver, Start, Pause, FuseLit }
+    public enum Sfx { Blip, CutStart, Capture, BigCapture, Split, Death, StageClear, GameOver, Start, Pause, FuseLit, Respawn, Warning, Back, Cursor }
 
     /// <summary>
     /// Every sound is synthesized at start-up from square waves and LFSR noise: one-shots, a
@@ -48,6 +48,10 @@ namespace Sectoroid
             clips[Sfx.GameOver] = Tones("gameover", 0.6f, 2f, (392f, 0.2f), (330f, 0.2f), (262f, 0.2f), (196f, 0.5f));
             clips[Sfx.Start] = Tones("start", 0.55f, 5f, (392f, 0.08f), (523f, 0.08f), (659f, 0.08f), (784f, 0.18f));
             clips[Sfx.Pause] = Tones("pause", 0.4f, 12f, (880f, 0.05f), (0f, 0.03f), (660f, 0.06f));
+            clips[Sfx.Respawn] = Tones("respawn", 0.4f, 8f, (330f, 0.05f), (440f, 0.05f), (659f, 0.08f));
+            clips[Sfx.Warning] = Tones("warning", 0.45f, 3f, (988f, 0.09f), (0f, 0.05f), (988f, 0.09f), (0f, 0.05f), (740f, 0.14f));
+            clips[Sfx.Back] = Tones("back", 0.4f, 12f, (660f, 0.05f), (440f, 0.07f));
+            clips[Sfx.Cursor] = Tones("cursor", 0.3f, 20f, (587f, 0.03f));
             clips[Sfx.FuseLit] = Noise("fuselit", 0.12f, 0.5f, 2600f, 2600f, 10f);
             clips[Sfx.Death] = Mix(Noise("deathnoise", 0.7f, 0.8f, 3200f, 140f, 3.5f), Sweep("deathsweep", 0.7f, 0.5f, 880f, 55f));
 
