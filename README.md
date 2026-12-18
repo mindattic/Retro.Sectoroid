@@ -22,12 +22,12 @@ Both looks play exactly the same; Modern only changes the drawing.
 
 | Key | Action |
 | --- | --- |
-| Arrows / WASD (or a gamepad stick) | Move along the edges, or steer a cut |
-| Hold Space or Z (pad A) | Fast cut: 48 cells/s, 10 points a cell |
-| Hold Shift or X (pad B) | Slow cut: 22 cells/s, 20 points a cell |
-| Left / Right on the title (or Tab, pad X) | Choose Classic or Modern |
-| Enter | Start / confirm |
-| P / Esc | Pause (Q from the pause screen returns to the title) |
+| Arrows / WASD (pad left stick or d-pad) | Move along the edges, or steer a cut |
+| Hold Enter, Space or Z (pad A, B or R1) | Fast cut: 48 cells/s, 10 points a cell |
+| Hold Ctrl, Shift or X (pad X, Y or R2) | Slow cut: 22 cells/s, 20 points a cell |
+| Left / Right on the title (stick, d-pad, Tab, pad X) | Choose Classic or Modern |
+| Enter (pad A or Start) | Start / confirm; stick or d-pad also steps the initials |
+| P / Esc (pad Start) | Pause (Q or pad Back from the pause screen returns to the title) |
 | M | Sound on/off |
 | C | CRT scanlines on/off (Classic) |
 | F | Fullscreen |

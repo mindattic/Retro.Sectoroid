@@ -59,6 +59,7 @@ namespace Sectoroid
         int stageClearBonus;
         bool crt = true;
         bool preferHorizontal = true;
+        Vector2Int padDir, padPrev;
         bool movedThisFrame;
         Vector2Int lastPlayer;
         Texture2D scanlines;
@@ -143,12 +144,12 @@ namespace Sectoroid
             }
         }
 
-        /// <summary>Left/Right (or Tab, or pad X) on the title picks the look; the attract demo behind switches at once.</summary>
+        /// <summary>Left/Right (or the pad's stick or d-pad, Tab, or pad X) on the title picks the look; the attract demo behind switches at once.</summary>
         void HandleModeKeys()
         {
             bool want = modernOn;
-            if (Down(KeyCode.LeftArrow, KeyCode.A)) want = false;
-            if (Down(KeyCode.RightArrow, KeyCode.D)) want = true;
+            if (Down(KeyCode.LeftArrow, KeyCode.A) || PadPressed(Vector2Int.left)) want = false;
+            if (Down(KeyCode.RightArrow, KeyCode.D) || PadPressed(Vector2Int.right)) want = true;
             if (Down(KeyCode.JoystickButton2, KeyCode.Tab)) want = !modernOn;
             if (want == modernOn) return;
             SetMode(want, true);
@@ -470,6 +471,24 @@ namespace Sectoroid
             return false;
         }
 
+        /// <summary>The gamepad's left stick, or its d-pad when the stick is centred, as a grid step (down is +y).</summary>
+        static Vector2Int ReadPad()
+        {
+            float ax = Input.GetAxisRaw("PadStickX"), ay = Input.GetAxisRaw("PadStickY");
+            if (Mathf.Abs(ax) <= 0.5f && Mathf.Abs(ay) <= 0.5f) { ax = Input.GetAxisRaw("PadDPadX"); ay = Input.GetAxisRaw("PadDPadY"); }
+            int h = Mathf.Abs(ax) > 0.5f ? (ax > 0 ? 1 : -1) : 0;
+            int v = Mathf.Abs(ay) > 0.5f ? (ay > 0 ? -1 : 1) : 0;
+            if (h != 0 && v != 0)
+            {
+                if (Mathf.Abs(ax) >= Mathf.Abs(ay)) v = 0;
+                else h = 0;
+            }
+            return new Vector2Int(h, v);
+        }
+
+        /// <summary>True on the frame the pad first points in d, so menus step once per push.</summary>
+        bool PadPressed(Vector2Int d) => padDir == d && padPrev != d;
+
         void ReadPlayInput(out Vector2Int dir, out bool fast, out bool slow)
         {
             if (Down(KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.A, KeyCode.D)) preferHorizontal = true;
@@ -487,6 +506,11 @@ namespace Sectoroid
                 if (Mathf.Abs(ay) > 0.5f) v = ay > 0 ? -1 : 1;
                 if (h != 0 && v != 0) preferHorizontal = Mathf.Abs(ax) >= Mathf.Abs(ay);
             }
+            if (h == 0 && v == 0)
+            {
+                h = padDir.x;
+                v = padDir.y;
+            }
 
             if (h != 0 && v != 0)
             {
@@ -497,8 +521,11 @@ namespace Sectoroid
             }
             else dir = new Vector2Int(h, v);
 
-            fast = Held(KeyCode.Space, KeyCode.Z, KeyCode.JoystickButton0);
-            slow = Held(KeyCode.LeftShift, KeyCode.RightShift, KeyCode.X, KeyCode.JoystickButton1);
+            // Pad: A, B, R1 cut fast; X, Y, R2 cut slow.
+            fast = Held(KeyCode.Return, KeyCode.KeypadEnter, KeyCode.Space, KeyCode.Z,
+                KeyCode.JoystickButton0, KeyCode.JoystickButton1, KeyCode.JoystickButton5);
+            slow = Held(KeyCode.LeftControl, KeyCode.RightControl, KeyCode.LeftShift, KeyCode.RightShift, KeyCode.X,
+                KeyCode.JoystickButton2, KeyCode.JoystickButton3) || Input.GetAxisRaw("PadRightTrigger") > 0.5f;
         }
 
         bool CanGo(Vector2Int d)
@@ -510,6 +537,8 @@ namespace Sectoroid
 
         void HandleInput()
         {
+            padPrev = padDir;
+            padDir = ReadPad();
             bool confirm = Down(KeyCode.Return, KeyCode.KeypadEnter, KeyCode.JoystickButton7);
             bool pause = Down(KeyCode.Escape, KeyCode.P, KeyCode.JoystickButton7);
 
@@ -533,7 +562,7 @@ namespace Sectoroid
                 case State.Title:
                     if (shotsDir != null) break;
                     HandleModeKeys();
-                    if (confirm || Down(KeyCode.Space)) StartGame();
+                    if (confirm || Down(KeyCode.Space, KeyCode.JoystickButton0)) StartGame();
                     else if (Down(KeyCode.Escape)) Application.Quit();
                     break;
                 case State.Dying:
@@ -541,7 +570,7 @@ namespace Sectoroid
                     // The attract demo still shows "PRESS ENTER TO START" while its bot dies or clears a stage.
                     if (resumeState != State.Title || shotsDir != null) break;
                     HandleModeKeys();
-                    if (confirm || Down(KeyCode.Space))
+                    if (confirm || Down(KeyCode.Space, KeyCode.JoystickButton0))
                     {
                         hitStop = 0f;
                         StartGame();
@@ -557,7 +586,7 @@ namespace Sectoroid
                     break;
                 case State.Paused:
                     if (pause || confirm) { state = State.Playing; audioOut.Play(Sfx.Pause); }
-                    else if (Down(KeyCode.Q)) ToTitle();
+                    else if (Down(KeyCode.Q, KeyCode.JoystickButton6)) ToTitle();
                     break;
                 case State.Initials:
                     if (shotsDir != null || stateTime < 0.6f) break;
@@ -566,7 +595,7 @@ namespace Sectoroid
                 case State.GameOver:
                     if (shotsDir != null || stateTime < 1.0f) break;
                     if (Down(KeyCode.R)) StartGame();
-                    else if (confirm || Down(KeyCode.Space, KeyCode.Escape)) ToTitle();
+                    else if (confirm || Down(KeyCode.Space, KeyCode.Escape, KeyCode.JoystickButton0)) ToTitle();
                     break;
             }
         }
@@ -584,10 +613,10 @@ namespace Sectoroid
                 }
                 else if (ch == '\b' && initialPos > 0) initialPos--;
             }
-            if (Down(KeyCode.UpArrow)) { initials[initialPos] = initials[initialPos] == 'Z' ? 'A' : (char)(initials[initialPos] + 1); audioOut.Play(Sfx.Blip); }
-            if (Down(KeyCode.DownArrow)) { initials[initialPos] = initials[initialPos] == 'A' ? 'Z' : (char)(initials[initialPos] - 1); audioOut.Play(Sfx.Blip); }
-            if (Down(KeyCode.LeftArrow) && initialPos > 0) initialPos--;
-            if (Down(KeyCode.RightArrow) && initialPos < 2) initialPos++;
+            if (Down(KeyCode.UpArrow) || PadPressed(Vector2Int.down)) { initials[initialPos] = initials[initialPos] == 'Z' ? 'A' : (char)(initials[initialPos] + 1); audioOut.Play(Sfx.Blip); }
+            if (Down(KeyCode.DownArrow) || PadPressed(Vector2Int.up)) { initials[initialPos] = initials[initialPos] == 'A' ? 'Z' : (char)(initials[initialPos] - 1); audioOut.Play(Sfx.Blip); }
+            if ((Down(KeyCode.LeftArrow) || PadPressed(Vector2Int.left)) && initialPos > 0) initialPos--;
+            if ((Down(KeyCode.RightArrow) || PadPressed(Vector2Int.right)) && initialPos < 2) initialPos++;
             if (confirm || Down(KeyCode.JoystickButton0))
             {
                 if (initialPos < 2) initialPos++;
@@ -672,9 +701,9 @@ namespace Sectoroid
             }
             else
             {
-                cv.TextCentered("ARROWS / WASD  MOVE ALONG THE EDGES", cx, 102, SectoroidArt.Grey);
-                cv.TextCentered("HOLD SPACE OR Z  FAST CUT  10 PTS", cx, 112, SectoroidArt.Cyan);
-                cv.TextCentered("HOLD SHIFT OR X  SLOW CUT  20 PTS", cx, 122, SectoroidArt.Orange);
+                cv.TextCentered("ARROWS / WASD / PAD  MOVE ALONG THE EDGES", cx, 102, SectoroidArt.Grey);
+                cv.TextCentered("HOLD ENTER (PAD A B R1)  FAST CUT  10 PTS", cx, 112, SectoroidArt.Cyan);
+                cv.TextCentered("HOLD CTRL (PAD X Y R2)  SLOW CUT  20 PTS", cx, 122, SectoroidArt.Orange);
                 cv.TextCentered("STOP MID-CUT AND THE FUSE BURNS", cx, 132, SectoroidArt.Red);
                 cv.TextCentered("SPLIT THE WISPS FOR A BONUS", cx, 142, SectoroidArt.Yellow);
                 cv.TextCentered("P PAUSE  M SOUND  C SCANLINES  F FULL", cx, 156, SectoroidArt.Dim);
