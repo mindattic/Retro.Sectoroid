@@ -1,7 +1,7 @@
 # Sectoroid
 
 <!-- mindattic:showcase -->
-**[&#9654; Watch the tour and see screenshots on mindattic.com](https://mindattic.com/projects/retro-sectoroid/)**
+[![Retro.Sectoroid tour](https://mindattic.com/projects/retro-sectoroid/shots/retro-sectoroid-shot-00.jpg)](https://mindattic.com/projects/retro-sectoroid/)
 <!-- /mindattic:showcase -->
 
 An original territory-carving arcade game made in Unity 7. You move a cursor along the claimed
