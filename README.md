@@ -1,5 +1,9 @@
 # Sectoroid
 
+<!-- mindattic:showcase -->
+**[&#9654; Watch the tour and see screenshots on mindattic.com](https://mindattic.com/projects/retro-sectoroid/)**
+<!-- /mindattic:showcase -->
+
 An original territory-carving arcade game made in Unity 7. You move a cursor along the claimed
 edges of the field and cut lines across open space. Closing a line claims every pocket that has
 no Wisp in it. Claim 75% of the field to clear the stage.
