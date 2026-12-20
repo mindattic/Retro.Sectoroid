@@ -32,3 +32,13 @@ _Nothing recorded yet._
 | RS-T9 | 2026-12-17 | docs | closed | Make Retro.Sectoroid public and publish its GitHub Pages brochure (HOUSE-LAW-14) with self-test screenshots | https://mindattic.github.io/Retro.Sectoroid/ |
 | RS-T10 | 2026-12-17 | feature | open | Sectoroid gameplay works as one: wire its features together and prove the epic's acceptance end to end | — |
 | RS-T11 | 2026-12-17 | feature | closed | Sectoroid: a Modern visual mode chosen on the title screen - 3D board under URP bloom, laser lines, and a labyrinth-style tilt that grows as the cursor nears an edge; Classic stays the pixel version | self-test -shots 13-16 modern screens |
+| RS-T12 | 2026-12-17 | feature | closed | App icon in assets (icon.ico, icon.png, icon-1024.png), drawn by MindAttic.Agency shared/make-app-icon.ps1; part of MAT-T703 | e84a0a2 |
+| RS-T13 | 2026-12-17 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
+| RS-T14 | 2026-12-17 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| RS-T15 | 2026-12-17 | feature | closed | Player icon set to Assets/icon-1024.png (Player Settings > Icon, every Standalone size), so the built game stops showing Unity's default icon; part of MAT-T703 | 59a4e73 |
+| RS-T16 | 2026-12-17 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| RS-T17 | 2026-12-17 | feature | open | Intake works as one: wire its features together and prove the epic's acceptance end to end | — |
+| RS-T18 | 2026-12-18 | feature | closed | Owner: Enter is the press/draw button; controller support - move with left stick or d-pad, draw with Y/X/B/A/R1/R2 | 65b8709 |
+| RS-T19 | 2026-12-18 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| RS-T20 | 2026-12-18 | feature | closed | Tour flag (--tour): a self-playing filmable showcase driven by the game's own bot through the player input path, looping modes and levels, high scores kept out of the real table, any key quits; run.ps1 Tour override; sounds for every player-facing event that lacked one | b907d7b |
+| RS-T21 | 2026-12-18 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
