@@ -137,3 +137,6 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Portable agent session state (quicksave handoffs).
+.agent/agent-session.json*
