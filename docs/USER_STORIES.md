@@ -42,3 +42,4 @@ _Nothing recorded yet._
 | RS-T19 | 2026-12-18 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
 | RS-T20 | 2026-12-18 | feature | closed | Tour flag (--tour): a self-playing filmable showcase driven by the game's own bot through the player input path, looping modes and levels, high scores kept out of the real table, any key quits; run.ps1 Tour override; sounds for every player-facing event that lacked one | b907d7b |
 | RS-T21 | 2026-12-18 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| RS-T22 | 2026-12-20 | chore | closed | Ignore .agent/agent-session.json* (portable quicksave state) like the other workspace repos, so it never shows as untracked | d433a70 |
