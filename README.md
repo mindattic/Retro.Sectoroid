@@ -66,7 +66,7 @@ Both looks play exactly the same; Modern only changes the drawing.
 `run.bat` opens the same menu on a double-click.
 
 `Build/Windows/Sectoroid.exe -shots <dir>` runs a scripted self-play and saves screenshots of the
-title, play, a cut, a capture, the Fuse, a death, a stage clear, stage 2's two Wisps, stage 3's
+title, play, a cut, a capture, the Fuse, a death, a stage clear, stage 2's two Wisps, a split, stage 3's
 Hunter, the last death, initials entry and game over, then Modern's title, a cut, a capture and a
 stage clear. Then it quits. The self-test keeps its
 scores in `sectoroid_highscores_selftest.json`, so the real table is never touched.

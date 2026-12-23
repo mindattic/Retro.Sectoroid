@@ -907,9 +907,24 @@ namespace Sectoroid
             yield return new WaitForSecondsRealtime(5f);
             Shot("08-stage2-two-wisps");
 
+            // A cut straight up the middle with a Wisp on each side: the split must pay per room.
+            SetupStage(2, false);
+            state = State.Playing;
+            board.Wisps[0].Teleport(new Vector2(40f, 50f));
+            board.Wisps[1].Teleport(new Vector2(120f, 50f));
+            int scoreBefore = board.Score;
+            for (int i = 0; i < 200 && (i == 0 || board.IsDrawing); i++) board.Step(0.03f, new Vector2Int(0, -1), true, false);
+            int line = (SectoroidBoard.Rows - 2) * SectoroidBoard.PointsPerCellFast;
+            int paid = board.Score - scoreBefore, due = line + 2 * SplitBonusPerRoom;
+            Debug.Log("[Sectoroid] split rooms=" + board.WispRooms + " paid " + paid + " of " + due +
+                      (board.WispRooms == 2 && paid == due ? "  ok" : "  SPLIT IS WRONG"));
+            yield return new WaitForSecondsRealtime(0.4f);
+            Shot("08b-split");
+
             SetupStage(3, false);
             state = State.Playing;
             yield return new WaitForSecondsRealtime(6f);
+            yield return WaitFor(() => state == State.Playing, 5f);
             Shot("09-stage3-hunter");
 
             // Stand still on the edge: the Crawlers and the Hunter finish the run.
